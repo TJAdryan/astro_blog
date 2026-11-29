@@ -1,6 +1,6 @@
 ---
 title: DuckDB - Diners, Drives, and Databases Part II
-tags: ["General"]
+tags: ["DuckDB", "Databases", "ETL", "PostgreSQL", "Data Engineering"]
 pubDate: 2025-06-08
 description: "Using DuckDB as a lightweight in-process ETL engine to transform CSVs with SQL, export compressed GZIP and Parquet files, and validate schemas for PostgreSQL."
 category: "Data Engineering"
@@ -13,7 +13,7 @@ category: "Data Engineering"
 
 
 
- In [Part I]({% post_url 2025-06-06-DuckDB-Diners-Drives-and-Databases %}) , we got our feet wet by performing initial data explorations on the NYC restaurant inspection dataset directly from a CSV file. We saw how DuckDB allows for quick insights without full data loading into memory.
+ In [Part I](/blog/2025-06-06-duckdb-diners-drives-and-databases/), we got our feet wet by performing initial data explorations on the NYC restaurant inspection dataset directly from a CSV file. We saw how DuckDB allows for quick insights without full data loading into memory.
 
 I felt like I didn't get to cover everything I wanted to touch in the last post so here I will focus on some of the other capabilities namely as a lightweight, in-process ETL (Extract, Transform, Load) tool.
 

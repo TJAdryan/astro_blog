@@ -36,7 +36,7 @@ const categories = Array.from(
     <div class="text-left mb-8">
       <h1 class="text-4xl font-extrabold tracking-tight mb-2">My Reading List</h1>
       <p class="text-lg text-gray-600 dark:text-gray-400">
-        A collection of articles I have read, am reading, or find myself needing to read again. Suggestions welcome.
+        A collection of articles I have read, am reading, or find myself needing to read again. <a href="/contact" class="suggestions-link">Suggestions welcome.</a>
       </p>
     </div>
 
@@ -84,7 +84,6 @@ const categories = Array.from(
               class="post-item"
               data-category={art.area || 'Resource'}
               data-search={searchText}
-              style={`animation-delay: ${Math.min(index * 0.03, 0.6)}s`}
             >
               <a href={art.url} target="_blank" rel="noopener noreferrer">
                 <div class="card-meta">
@@ -166,8 +165,6 @@ const categories = Array.from(
 
         if (matchCategory && matchSearch) {
           item.style.display = '';
-          item.style.animation = 'none';
-          item.style.opacity = '1';
           visibleCount++;
         } else {
           item.style.display = 'none';
@@ -330,6 +327,21 @@ const categories = Array.from(
     box-shadow: 0 4px 12px rgba(46, 139, 87, 0.3);
   }
 
+  .suggestions-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .suggestions-link:hover {
+    opacity: 0.85;
+  }
+
+  :global(html.holiday-mode) .suggestions-link {
+    color: #2e8b57;
+  }
+
   /* Articles Grid / Flex */
   ul {
     display: flex;
@@ -342,19 +354,6 @@ const categories = Array.from(
 
   ul li {
     width: calc(50% - 1rem);
-    opacity: 0;
-    animation: slideIn 0.5s ease-out forwards;
-  }
-
-  @keyframes slideIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   ul li * {

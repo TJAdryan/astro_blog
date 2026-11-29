@@ -1,6 +1,6 @@
 ---
 title: 'Building Data Pipelines with Dagster: Practical'
-tags: ["General"]
+tags: ["Dagster", "Python", "Data Engineering", "Orchestration", "Streamlit"]
 pubDate: 2025-06-29
 description: "Building a practical Dagster pipeline that pulls NYC Open Data, transforms assets with visual lineage, and feeds static charts and a Streamlit dashboard."
 category: "Data Engineering"

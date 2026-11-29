@@ -1,7 +1,7 @@
 ---
 title: 'Taking the Small Wins: How Incremental Improvements Cut My API Call Times
   from 70 to 45 Minutes'
-tags: ["General"]
+tags: ["Python", "Performance", "APIs", "Data Engineering"]
 pubDate: 2025-07-19 12:00:00 -0400
 description: "How switching from Python's built-in json module to Rust-backed orjson cut nightly API processing times from 70 minutes down to 45 minutes."
 category: "Data Engineering"

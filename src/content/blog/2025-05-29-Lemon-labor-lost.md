@@ -1,6 +1,6 @@
 ---
 title: 'Lemon Labor Lost: A Quest for the Perfect Cookie'
-tags: ["General"]
+tags: ["Reflections", "Baking"]
 pubDate: 2025-05-29 12:00:00 -0400
 description: "An iterative baking experiment in pursuit of the ideal bright, chewy lemon cookie—and what went right and wrong along the way."
 category: "Data Engineering"

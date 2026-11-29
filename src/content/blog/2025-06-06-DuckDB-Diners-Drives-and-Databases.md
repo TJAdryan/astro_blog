@@ -1,6 +1,6 @@
 ---
 title: DuckDB - Diners, Drives, and Databases Part I
-tags: ["General"]
+tags: ["DuckDB", "Databases", "Python", "SQL", "Data Engineering"]
 pubDate: 2025-06-06
 description: "Getting started with DuckDB for zero-setup analytical SQL on real-world NYC restaurant inspection CSV data—and where it shines alongside Pandas."
 category: "Data Engineering"

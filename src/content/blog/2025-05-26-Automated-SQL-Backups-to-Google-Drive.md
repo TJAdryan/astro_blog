@@ -1,9 +1,9 @@
 ---
 title: Automated SQL Backups to Google Drive with Python
-tags: ["General"]
+tags: ["Python", "Databases", "SQL", "Automation", "Backups"]
 pubDate: 2025-05-26 12:00:00 -0400
 description: "A step-by-step Python script and cron workflow for compressing SQL database backups into .gz archives and uploading them safely to Google Drive."
-category: "Data Engineering"
+category: "Automation"
 ---
 
 

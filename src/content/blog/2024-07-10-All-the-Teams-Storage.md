@@ -1,6 +1,6 @@
 ---
 title: Identifying Microsoft Teams Storage Usage with Python and Graph API
-tags: ["python", "microsoft-graph", "teams", "admin", "General"]
+tags: ["Python", "Microsoft Graph", "Teams", "Automation"]
 pubDate: 2024-07-10 12:00:00 -0400
 description: "Using Python, MSAL, and async Microsoft Graph API calls to audit SharePoint and Microsoft Teams storage usage across an organization."
 category: "Data Engineering"

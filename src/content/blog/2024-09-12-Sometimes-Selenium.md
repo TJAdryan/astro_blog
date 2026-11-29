@@ -1,9 +1,9 @@
 ---
 title: 'Sometimes Selenium Works Best: Web Automation in Python'
-tags: ["General"]
+tags: ["Python", "Selenium", "Automation", "Web Scraping"]
 pubDate: 2024-09-12 12:00:00 -0400
 description: "Practical Python web automation tips with Selenium for handling pop-ups, scraping unfriendly sites, and automating repetitive browser tasks."
-category: "Data Engineering"
+category: "Automation"
 ---
 
 

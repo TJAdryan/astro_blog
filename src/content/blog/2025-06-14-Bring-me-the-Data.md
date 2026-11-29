@@ -1,6 +1,6 @@
 ---
 title: Bring me the Data
-tags: ["General"]
+tags: ["Python", "APIs", "Automation", "Data Engineering"]
 pubDate: 2025-06-14 12:00:00 -0400
 description: "A practical Python walkthrough for pulling NYC Restaurant Inspections data programmatically from the NYC Open Data API for daily automation."
 category: "Data Engineering"
@@ -13,7 +13,7 @@ category: "Data Engineering"
 
 ## NYC Restaurant Inspections Data Pull
 
-When I was making the [DuckDB posts]({% post_url 2025-06-08-DuckDB-Diners-Drives-and-Databases-PartII %}), I wanted to include some code to show how to pull the data from the NYC Open Data portal. In the interest of keeping it simple, I just showed how to download the data.  Here's a separate post that provides a simple way to pull the data programmatically, if you haven't accessed the NYC Open Data portal before, this is a great way to get started and can easily be adpated to the many other datasets available there.
+When I was making the [DuckDB posts](/blog/2025-06-08-duckdb-diners-drives-and-databases-partii/), I wanted to include some code to show how to pull the data from the NYC Open Data portal. In the interest of keeping it simple, I just showed how to download the data.  Here's a separate post that provides a simple way to pull the data programmatically, if you haven't accessed the NYC Open Data portal before, this is a great way to get started and can easily be adpated to the many other datasets available there.
 
 It is great for practice and to help develop your skills to automate a small call everyday.  To further challenge yourself, you can see how try to see how many days in a row you can pull the data, or to script out jobs to find if there are missing days in your code.  I would say if you come accross an issue and you are not sure what to do, it is probably an issue people who work in data engineering face too.  There is a lot of help out and reccomendations of best policy, but no one has all the answers.  So be humble, but by no means be humbled. 
 
