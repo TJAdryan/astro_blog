@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-29T21:03:09.494Z",
+    "status": "Service Change",
+    "details": [
+      "Northbound: 96 St-bound trains are running via <R> between DeKalb Av and Canal St."
+    ]
+  },
+  {
     "date": "2026-11-28T20:41:39.955Z",
     "status": "Service Change",
     "details": [
@@ -208,14 +215,6 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times between Canal St and 72 St (up to 15 mins, normally every 10 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Church Av and Beverley Rd (up to 13 mins, normally every 9 mins)."
-    ]
-  },
-  {
-    "date": "2026-10-28T18:36:27.880Z",
-    "status": "Delays",
-    "details": [
-      "Northbound: 96 St-bound trains are having longer wait times between 14 St - Union Sq and 34 St - Herald Sq (up to 14 mins, normally every 10 mins).",
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Ocean Pkwy (up to 14 mins, normally every 9 mins)."
     ]
   }
 ]
