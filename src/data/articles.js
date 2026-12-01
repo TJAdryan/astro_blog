@@ -1,12 +1,12 @@
 // Centralized article data - maintain once, use everywhere
 export const featuredArticles = [
   {
-    title: "The Rigged Monopoly Game: Observer's Attributions and Reactions to Unequal Allocation of Resources",
-    authors: "Nitert, M. G.",
-    year: "2022",
-    journal: "Leiden University Student Repository",
-    url: "https://studenttheses.universiteitleiden.nl/handle/1887/3271867",
-    description: "This study examines how observers perceive and react to unequal resource allocation through the lens of a rigged Monopoly game, providing insights into attitudes towards economic inequality and resource distribution."
+    title: "Higher Social Class Predicts Increased Unethical Behavior",
+    authors: "Paul K. Piff, Daniel M. Stancato, Stéphane Côté, Rodolfo Mendoza-Denton, and Dacher Keltner",
+    year: "2012",
+    journal: "PNAS (Open Access via PMC)",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3306667/",
+    description: "Published in PNAS, this seven-study investigation by Paul Piff and colleagues examines how higher socioeconomic status and structural advantage shape entitlement, attitudes toward greed, and unethical decision-making."
   },
   {
     title: "The Twelve-Factor App Methodology",
