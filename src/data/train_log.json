@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-02T11:28:12.190Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between Church Av and Prospect Park (up to 16 mins, normally every 11 mins)."
+    ]
+  },
+  {
     "date": "2026-11-29T21:03:09.494Z",
     "status": "Service Change",
     "details": [
@@ -207,14 +214,6 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times between Canal St and DeKalb Av (up to 14 mins, normally every 10 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 96 St and W 8 St - NY Aquarium (up to 13 mins, normally every 9 mins)."
-    ]
-  },
-  {
-    "date": "2026-10-29T18:46:02.772Z",
-    "status": "Delays",
-    "details": [
-      "Northbound: 96 St-bound trains are having longer wait times between Canal St and 72 St (up to 15 mins, normally every 10 mins).",
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Church Av and Beverley Rd (up to 13 mins, normally every 9 mins)."
     ]
   }
 ]
