@@ -503,6 +503,8 @@ export default function HousingSimulation() {
 
     let zoningApprovalChance = 0.8;
     let supplyDeficit = 0;
+    let actualHomesBuilt = 0;
+    const wasCollapseYear = collapseTriggered;
 
     if (collapseTriggered) {
         const collapseAffordabilityMultiplier = 1.5;
@@ -739,12 +741,17 @@ export default function HousingSimulation() {
       }
       if (zoningApprovalChance < 0.1) zoningApprovalChance = 0.1;
 
-      let actualHomesBuilt = 0;
+      const preBuildUnsoldRatio =
+        newStock.filter(h => h.status === 'Unsold' || h.status === 'UnsoldNew').length / newStock.length;
+      const buildDiscount = preBuildUnsoldRatio > 0.04
+        ? Math.min(0.12, (preBuildUnsoldRatio - 0.04) * 0.8)
+        : 0;
+
       for (let i = 0; i < newHomes; i++) {
           if (seededRandom.current() < zoningApprovalChance) {
               actualHomesBuilt++;
-              // Price new homes at median market price
-              const newPrice = currentMedianPrice;
+              // Price new homes near median, discounted when existing inventory is already elevated
+              const newPrice = Math.max(50000, currentMedianPrice * (1 - buildDiscount));
               const newHome = { 
                 id: `h_${nextHomeId.current++}`, 
                 price: newPrice, 
@@ -756,7 +763,7 @@ export default function HousingSimulation() {
               newStock.push(newHome);
               // If landlords are at cap, treat new homes like protected sales to favor seekers
               const isProtected = landlordOwnershipRatio >= (landlordCap / 100);
-              sellProperty(newHome, currentMedianPrice, isProtected);
+              sellProperty(newHome, newPrice, isProtected);
         if (!newHome.ownerType || newHome.status === 'UnsoldNew') {
           unsoldInventory.current.push(newHome);
         }
@@ -778,88 +785,108 @@ export default function HousingSimulation() {
     });
 
     const unhousedSeekers = newSeekerPool.length;
-    // Appreciation rate is variable: for every 3 unsold homes, homes depreciate 1%
-     const unsoldCount = unsoldInventory.current.length;
-    // Calculate market conditions
-    const landlordFactor = newStock.filter(h => h.ownerType === 'landlord').length / newStock.length;
+    const totalHomesCount = Math.max(1, newStock.length);
+    const unsoldCount = newStock.filter(h => h.status === 'Unsold' || h.status === 'UnsoldNew').length;
+    const landlordFactor = newStock.filter(h => h.ownerType === 'landlord').length / totalHomesCount;
     const canAddLandlords = landlordFactor < (landlordCap / 100);
-    const unsoldRatio = unsoldCount / newStock.length;
-    const seekerRatio = seekerPool.length / newStock.length;
+    const unsoldRatio = unsoldCount / totalHomesCount;
+    const buildRate = actualHomesBuilt / totalHomesCount;
+    const seekerCountNow = newSeekerPool.length;
+    const seekerRatio = seekerCountNow / totalHomesCount;
 
-    // Calculate how many seekers can actually buy
-    const medianHomePrice = [...newStock].sort((a,b) => a.price - b.price)[Math.floor(newStock.length/2)].price;
-    const qualifiedBuyers = seekerPool.filter(s => s.income * AFFORDABILITY_MULTIPLIER >= medianHomePrice).length;
-    const qualifiedRatio = qualifiedBuyers / seekerPool.length;
-    
-    // Different rates for different market conditions
-    const baseAppreciation = BASE_APPRECIATION;
-    let depreciationRate = -0.05; // Start with 5% base depreciation
-    
-    // Make depreciation more severe when market is stuck
-    if (!canAddLandlords) {
-      depreciationRate = -0.10; // 10% depreciation when landlords are capped
-      if (qualifiedBuyers === 0) {
-        depreciationRate = -0.15; // 15% depreciation when no one can buy
+    const finalVacantRentals = newStock.filter(h => h.status === 'Vacant' && h.usage === 'LongTermRental').length;
+    const rentalVacancyRate = totalRentals > 0 ? finalVacantRentals / totalRentals : 0;
+
+    // Calculate how many seekers can actually afford the median home
+    const medianHomePrice = [...newStock].sort((a,b) => a.price - b.price)[Math.floor(newStock.length / 2)].price;
+    const qualifiedBuyers = newSeekerPool.filter(s => s.income * AFFORDABILITY_MULTIPLIER >= medianHomePrice).length;
+    const qualifiedRatio = seekerCountNow > 0 ? qualifiedBuyers / seekerCountNow : 0;
+
+    // Market-wide appreciation / depreciation (comps & supply-demand pressure)
+    let marketAppreciation = BASE_APPRECIATION;
+
+    // 1. Upward demand pressure when inventory is tight
+    if (qualifiedBuyers > 0 && unsoldRatio < 0.06) {
+      if (canAddLandlords) {
+        marketAppreciation += qualifiedRatio * 0.04;
+        marketAppreciation += Math.min(0.025, seekerRatio * 0.08);
+      } else {
+        marketAppreciation += qualifiedRatio * 0.025;
       }
-    }
-    
-    // Calculate appreciation based on market conditions
-    let marketAppreciation = baseAppreciation;
-    
-    // Add appreciation based on market pressure
-    if (canAddLandlords && qualifiedBuyers > 0) {
-      // Add up to 5% based on ratio of qualified buyers
-      marketAppreciation += qualifiedRatio * 0.05;
-      
-      // Add up to 3% based on seeker demand
-      marketAppreciation += Math.min(0.03, seekerRatio * 0.1);
-      
-      // Add up to 4% for low inventory
-      if (unsoldRatio < 0.05) {
-        marketAppreciation += 0.04;
-      } else if (unsoldRatio < 0.1) {
-        marketAppreciation += 0.02;
+
+      if (unsoldRatio < 0.025) {
+        marketAppreciation += 0.03;
+      } else if (unsoldRatio < 0.045) {
+        marketAppreciation += 0.015;
       }
-      
-      // Population growth pressure
+
       const populationGrowth = POPULATION_GROWTH_RATE * cumulativeIncomeGrowth.current;
-      marketAppreciation += populationGrowth * 0.5; // Add up to 2% based on population growth
+      marketAppreciation += Math.min(0.015, populationGrowth * 0.35);
     }
-    
-    // Cap the appreciation
-    if (marketAppreciation > 0.12) marketAppreciation = 0.12; // Max 12% appreciation
-    
-    // Calculate rent changes
-    let rentIncreaseRate = marketAppreciation + (unhousedSeekers * 0.001);
-    if (rentIncreaseRate < 0) rentIncreaseRate = 0;
-    if (rentIncreaseRate > MAX_RENT_INCREASE) rentIncreaseRate = MAX_RENT_INCREASE;
-    
+
+    // 2. Downward comps drag when unsold listings pile up above a healthy ~4% equilibrium
+    if (unsoldRatio > 0.04) {
+      marketAppreciation -= (unsoldRatio - 0.04) * 0.55;
+    }
+
+    // 3. Supply dilution when new construction expands stock rapidly (>2% annual growth)
+    if (buildRate > 0.02) {
+      marketAppreciation -= (buildRate - 0.02) * 1.4;
+    }
+
+    // 4. Price discovery when supply exceeds qualified buyer demand
+    if (qualifiedBuyers === 0 && (unsoldCount > 0 || buildRate > 0.02)) {
+      marketAppreciation -= 0.035;
+    } else if (unsoldCount > qualifiedBuyers && unsoldCount > 3) {
+      marketAppreciation -= 0.02;
+    }
+
+    // 5. Immediate market-wide shock during a mortgage collapse
+    if (wasCollapseYear) {
+      marketAppreciation -= 0.12;
+    }
+
+    // Clamp market-wide annual price movement between -15% and +10%
+    marketAppreciation = Math.max(-0.15, Math.min(0.10, marketAppreciation));
+
+    // Active unsold listings cut asking prices faster than occupied comps
+    let depreciationRate = Math.min(marketAppreciation - 0.03, -0.05);
+    if (!canAddLandlords) {
+      depreciationRate = Math.min(depreciationRate, -0.10);
+      if (qualifiedBuyers === 0) {
+        depreciationRate = Math.min(depreciationRate, -0.15);
+      }
+    }
+    depreciationRate = Math.max(-0.18, depreciationRate);
+
+    // Rents respond to both housing demand and rental vacancy (can soften in gluts)
+    let rentIncreaseRate = marketAppreciation * 0.75 + (unhousedSeekers * 0.0008);
+    if (rentalVacancyRate > 0.06) {
+      rentIncreaseRate -= (rentalVacancyRate - 0.06) * 0.6;
+    }
+    rentIncreaseRate = Math.max(-0.05, Math.min(MAX_RENT_INCREASE, rentIncreaseRate));
+
     newStock.forEach(home => {
       if (home.status === 'Unsold' || home.status === 'UnsoldNew') {
-        // Unsold homes depreciate
-        home.price *= (1 + depreciationRate);
+        home.price = Math.max(50000, home.price * (1 + depreciationRate));
       } else {
-        // Other homes appreciate based on market conditions
-        home.price *= (1 + marketAppreciation);
+        home.price = Math.max(50000, home.price * (1 + marketAppreciation));
       }
-      
+
       // Handle rent adjustments
       if (home.ownerType !== 'homeowner') {
         if (home.usage === 'ShortTermRental') {
-          // Recalculate STR rates based on new home value and seasonal factors
           const baseNightlyRate = home.price * 0.001;
-          const seasonalMultiplier = 1 + (Math.sin(year * Math.PI / 6) * 0.2); // ±20% seasonal variation
+          const seasonalMultiplier = 1 + (Math.sin(year * Math.PI / 6) * 0.2);
           home.nightlyRate = baseNightlyRate * seasonalMultiplier;
-          // Adjust occupancy rate based on market conditions (65% base)
-          const baseNights = 19.5; // 65% of 30 days
-          const occupancyMultiplier = Math.max(0.8, Math.min(1.2, 1 + (unhousedSeekers / newStock.length))); // ±20% based on demand
+          const baseNights = 19.5;
+          const occupancyMultiplier = Math.max(0.8, Math.min(1.2, 1 + (unhousedSeekers / totalHomesCount)));
           const avgNightsPerMonth = baseNights * occupancyMultiplier;
           home.rent = home.nightlyRate * avgNightsPerMonth;
         } else {
-          // Regular rental increases
-          home.rent *= (1 + rentIncreaseRate);
+          home.rent = Math.max(400, home.rent * (1 + rentIncreaseRate));
         }
-        
+
         if (typeof home.cumulativeRent === 'number') {
           home.cumulativeRent += home.rent;
         }
@@ -1236,7 +1263,7 @@ export default function HousingSimulation() {
               <ParamLabel
                 htmlFor="param-new-homes"
                 label="New Homes/Yr"
-                tooltip="Target new units proposed each year. Actual completions depend on zoning approval odds, which drop as landlord concentration rises."
+                tooltip="Target new units proposed each year. High construction rates (>2% of stock/yr) and rising unsold inventory pull down existing home prices via comps."
               />
               <input
                 id="param-new-homes"
