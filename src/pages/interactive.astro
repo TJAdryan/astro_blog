@@ -187,144 +187,33 @@ export const prerender = true;
       </a>
     </div>
 
-    <details class="install-reference-card mt-12 mb-16 overflow-hidden rounded-3xl shadow-lg">
-      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 md:px-8 md:py-5">
-        <div class="flex items-center gap-3">
-          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-100 text-cyan-700 text-lg border border-cyan-200">
-            🛠️
+    <!-- Compact link to the Python -> React guide in /blog/ -->
+    <section class="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
+      <div class="react-guide-callout rounded-2xl p-6 md:p-7 border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/70 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+            Behind the Tools · Python ➔ React
           </span>
-          <div>
-            <h2 class="text-base md:text-lg font-bold text-slate-900">Reference for Installing JavaScript &amp; React</h2>
-            <p class="text-sm text-slate-600">Collapsed by default, available when you need the setup details.</p>
-          </div>
-        </div>
-        <svg class="h-5 w-5 flex-none text-slate-600 transition-transform duration-200 details-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </summary>
-
-      <div class="border-t border-slate-200 p-6 md:p-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-          <!-- JS Runtime (Node.js & npm) -->
-          <div class="install-pane p-5 rounded-xl border">
-            <h4 class="text-cyan-400 font-mono font-bold text-xs uppercase tracking-wider mb-2">1. Reference for Installing JavaScript (Node.js &amp; npm)</h4>
-            <p class="text-xs text-slate-300 mb-3 leading-relaxed">
-              JavaScript requires a runtime environment to execute outside the browser. Installing <strong>Node.js</strong> provides both the JS engine and <strong>npm</strong> (Node Package Manager) — JavaScript's counterpart to Python's <code>pip</code>.
-            </p>
-            <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
-              <li><strong>Official Downloads:</strong> <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">nodejs.org — Download Node.js (LTS Version)</a></li>
-              <li><strong>macOS (Homebrew):</strong> <code class="bg-slate-950 px-1.5 py-0.5 rounded text-cyan-300 font-mono">brew install node</code></li>
-              <li><strong>Windows (winget):</strong> <code class="bg-slate-950 px-1.5 py-0.5 rounded text-cyan-300 font-mono">winget install OpenJS.NodeJS.LTS</code></li>
-              <li><strong>Linux / macOS (nvm):</strong> <code class="bg-slate-950 px-1.5 py-0.5 rounded text-cyan-300 font-mono">nvm install --lts</code> (<a href="https://github.com/nvm-sh/nvm" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">nvm GitHub</a>)</li>
-            </ul>
-          </div>
-
-          <!-- React Docs & Setup -->
-          <div class="install-pane p-5 rounded-xl border">
-            <h4 class="text-cyan-400 font-mono font-bold text-xs uppercase tracking-wider mb-2">2. Reference for Installing &amp; Learning React</h4>
-            <p class="text-xs text-slate-300 mb-3 leading-relaxed">
-              React is a UI library built on top of JavaScript. Learn from the official documentation or scaffold a project in seconds.
-            </p>
-            <ul class="text-xs text-slate-300 space-y-2 list-disc list-inside">
-              <li><strong>Official React Docs:</strong> <a href="https://react.dev/" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">react.dev — Official React Documentation</a></li>
-              <li><strong>Scaffold Project (Vite):</strong> <code class="bg-slate-950 px-1.5 py-0.5 rounded text-cyan-300 font-mono">npm create vite@latest my-app -- --template react-ts</code></li>
-              <li><strong>Install &amp; Launch:</strong> <code class="bg-slate-950 px-1.5 py-0.5 rounded text-cyan-300 font-mono">cd my-app &amp;&amp; npm install &amp;&amp; npm run dev</code></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <!-- React for Python Engineers Section -->
-    <section class="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
-      <div class="bg-gradient-to-br from-white via-slate-50 to-cyan-50/40 text-slate-800 rounded-3xl p-8 md:p-12 shadow-2xl border border-slate-200 relative overflow-hidden">
-        <!-- Accent glow -->
-        <div class="absolute -right-24 -top-24 w-96 h-96 bg-cyan-300/30 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="relative z-10">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="px-3 py-1 bg-cyan-100 text-cyan-700 text-xs font-mono font-bold uppercase tracking-wider rounded-full border border-cyan-200">
-              Tech Stack Insights
-            </span>
-            <span class="text-xs text-slate-600 font-mono">Python ➔ React</span>
-          </div>
-
-          <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-            Getting Started with React as a Python User
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white m-0">
+            Curious how these interactive applets are built?
           </h2>
-
-          <p class="text-slate-700 text-base md:text-lg leading-relaxed max-w-3xl mb-8 font-light">
-            All the interactive applets in this gallery are powered client-side by <strong>React</strong> components embedded inside Astro. If your background is in Python, React is easy to pick up when mapped to Python paradigms.
+          <p class="text-sm text-slate-600 dark:text-slate-300 m-0">
+            Read my walkthrough mapping Python functions, state, and callbacks to React components—plus Node.js and Vite setup notes.
           </p>
-
-          <!-- Concept Mapping Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-            <div class="bg-white/85 p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="text-xs font-mono text-cyan-400 font-bold mb-1 uppercase tracking-wider">Functions ➔ Components</div>
-              <h3 class="text-slate-900 font-semibold mb-2 text-base">UI as Pure Functions</h3>
-              <p class="text-xs text-slate-700 leading-relaxed">
-                In Python, functions process data and return results. In React, components are functions that take <code>props</code> (kwargs) and return UI markup (JSX).
-              </p>
-            </div>
-
-            <div class="bg-white/85 p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="text-xs font-mono text-cyan-400 font-bold mb-1 uppercase tracking-wider">Variables ➔ useState</div>
-              <h3 class="text-slate-900 font-semibold mb-2 text-base">Reactive State</h3>
-              <p class="text-xs text-slate-700 leading-relaxed">
-                Updating a Python variable doesn't update the UI. <code>useState()</code> creates reactive variables that automatically re-render the view when modified.
-              </p>
-            </div>
-
-            <div class="bg-white/85 p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="text-xs font-mono text-cyan-400 font-bold mb-1 uppercase tracking-wider">f-strings ➔ JSX</div>
-              <h3 class="text-slate-900 font-semibold mb-2 text-base">Dynamic Layouts</h3>
-              <p class="text-xs text-slate-700 leading-relaxed">
-                JSX combines HTML with JS expressions inside <code>&#123; curly braces &#125;</code>, behaving much like Python <code>f"&#123;expr&#125;"</code> or Jinja2 template tags.
-              </p>
-            </div>
-
-            <div class="bg-white/85 p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div class="text-xs font-mono text-cyan-400 font-bold mb-1 uppercase tracking-wider">Callbacks ➔ useEffect</div>
-              <h3 class="text-slate-900 font-semibold mb-2 text-base">Side Effects & Loops</h3>
-              <p class="text-xs text-slate-700 leading-relaxed">
-                Equivalent to Python event loops or property listeners. <code>useEffect()</code> runs code in response to state changes or canvas animation frames.
-              </p>
-            </div>
-          </div>
-
-          <!-- Code Comparison Block -->
-          <div class="bg-slate-950 rounded-2xl p-6 border border-slate-800 mb-8 font-mono text-xs overflow-x-auto">
-            <div class="text-slate-400 text-[11px] uppercase tracking-wider mb-3 font-semibold text-cyan-400">
-              🐍 Python Mental Model ➔ ⚛️ React Implementation
-            </div>
-            <pre class="text-slate-200 leading-relaxed"><code><span class="text-slate-500">// 1. Python Concept: State class with a method</span>
-<span class="text-slate-500"># class Counter: count = 0; def increment(self): self.count += 1</span>
-
-<span class="text-slate-500">// 2. React Equivalent Component:</span>
-<span class="text-purple-400">import</span> React, &#123; <span class="text-cyan-400">useState</span> &#125; <span class="text-purple-400">from</span> <span class="text-green-400">'react'</span>;
-
-<span class="text-purple-400">export default function</span> <span class="text-yellow-400">InteractiveCounter</span>(&#123; <span class="text-orange-400">initial</span> = <span class="text-cyan-400">0</span> &#125;) &#123;
-  <span class="text-purple-400">const</span> [count, setCount] = <span class="text-cyan-400">useState</span>(initial);
-
-  <span class="text-purple-400">return</span> (
-    &lt;<span class="text-cyan-400">button</span> onClick=&#123;() =&gt; <span class="text-cyan-400">setCount</span>(count + <span class="text-cyan-400">1</span>)&#125;&gt;
-      Count is &#123;count&#125;
-    &lt;/<span class="text-cyan-400">button</span>&gt;
-  );
-&#125;</code></pre>
-          </div>
-
-          <!-- Quickstart Instructions -->
-          <div class="bg-white/85 rounded-2xl p-6 border border-slate-200 mb-8 shadow-sm">
-            <h3 class="text-lg font-bold text-slate-900 mb-3">Quickstart Instructions for Python Users</h3>
-            <ol class="list-decimal list-inside text-sm text-slate-700 space-y-2 font-light">
-              <li><strong class="text-slate-900">Install JavaScript Environment:</strong> Install Node.js & npm (see installation reference below) so you have access to <code class="bg-slate-900 px-2 py-0.5 rounded text-cyan-300 font-mono text-xs">node</code> and <code class="bg-slate-900 px-2 py-0.5 rounded text-cyan-300 font-mono text-xs">npx</code> in your terminal.</li>
-              <li><strong class="text-slate-900">Initialize React Project:</strong> Run <code class="bg-slate-900 px-2 py-0.5 rounded text-cyan-300 font-mono text-xs">npx create-vite my-app --template react-ts</code> in your terminal.</li>
-              <li><strong class="text-slate-900">Think in State:</strong> Instead of modifying DOM nodes manually, define state variables using <code class="bg-slate-900 px-2 py-0.5 rounded text-cyan-300 font-mono text-xs">useState</code> and let React update the view.</li>
-              <li><strong class="text-slate-900">Pair with Python Backends:</strong> Connect your React frontend to Python APIs (FastAPI, Flask, or Django REST Framework) for high-performance interactive web applets!</li>
-            </ol>
-          </div>
-
+        </div>
+        <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
+          <a
+            href="/blog/2026-12-03-getting-started-with-react-as-a-python-user/"
+            class="inline-flex items-center px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90 transition-opacity no-underline"
+          >
+            Read the React Guide &rarr;
+          </a>
+          <a
+            href="/about-the-stack"
+            class="inline-flex items-center px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm hover:border-slate-500 transition-colors no-underline"
+          >
+            About the Stack
+          </a>
         </div>
       </div>
     </section>
@@ -345,49 +234,9 @@ export const prerender = true;
     font-family: "Atkinson", system-ui, sans-serif !important;
   }
 
-  .interactive-page details > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .interactive-page details[open] > summary svg {
-    transform: rotate(180deg);
-  }
-
-  .install-reference-card {
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    background: linear-gradient(135deg, rgba(255, 247, 237, 0.95) 0%, rgba(239, 246, 255, 0.95) 100%);
-    box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.35);
-  }
-
-  .install-reference-card > summary {
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0.8), rgba(248, 250, 252, 0.9));
-  }
-
-  .install-reference-card > summary:hover {
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.95));
-  }
-
-  .install-reference-card .install-pane {
-    border-color: rgba(148, 163, 184, 0.35);
-    background: rgba(255, 255, 255, 0.88);
-  }
-
-  .install-reference-card .install-pane h4 {
-    color: #0f766e !important;
-  }
-
-  .install-reference-card .install-pane :where(p, li, strong) {
-    color: #334155 !important;
-  }
-
-  .install-reference-card .install-pane a {
-    color: #0ea5e9 !important;
-  }
-
-  .install-reference-card .install-pane code {
-    background-color: #e2e8f0 !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
+  :global(html.holiday-mode) .react-guide-callout {
+    border-color: rgba(46, 139, 87, 0.35);
+    box-shadow: 0 8px 20px rgba(46, 139, 87, 0.12);
   }
 
   .simulation-grid {

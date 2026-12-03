@@ -32,6 +32,28 @@ const Card = ({ label, value, subValue }) => (
   </div>
 );
 
+const ParamLabel = ({ htmlFor, label, tooltip }) => (
+  <div className="flex items-center justify-between gap-1">
+    <label htmlFor={htmlFor} className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+      {label}
+    </label>
+    <span className="relative group inline-flex items-center" tabIndex={0} aria-label={`${label}: ${tooltip}`}>
+      <span
+        className="w-4 h-4 rounded-full bg-slate-800 border border-slate-700 text-slate-400 group-hover:text-indigo-300 group-hover:border-indigo-500/60 group-focus:text-indigo-300 text-[10px] font-bold inline-flex items-center justify-center cursor-help select-none"
+        aria-hidden="true"
+      >
+        ?
+      </span>
+      <span
+        role="tooltip"
+        className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity duration-150 absolute bottom-full right-0 mb-2 w-56 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-[11px] leading-relaxed font-normal normal-case tracking-normal text-slate-200 shadow-2xl z-30"
+      >
+        {tooltip}
+      </span>
+    </span>
+  </div>
+);
+
 // --- Main App Component ---
 // Default values for simulation
 const DEFAULT_VALUES = {
@@ -44,7 +66,72 @@ const DEFAULT_VALUES = {
   yearsToRun: 10
 };
 
+const SCENARIO_PRESETS = [
+  {
+    id: 'baseline',
+    name: 'Balanced Baseline',
+    badge: 'Default',
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    description: '75% owner-occupied with steady construction and a 45% landlord cap.',
+    values: { ...DEFAULT_VALUES },
+    collapse: false,
+  },
+  {
+    id: 'investor-squeeze',
+    name: 'Investor Squeeze',
+    badge: 'High Demand',
+    badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    description: 'Higher landlord share & 80% cap with tight supply—watch rents climb and affordability tighten.',
+    values: {
+      initialHomeowners: 180,
+      initialLandlords: 120,
+      initialSeekersCount: 55,
+      newHomes: 2,
+      turnoverRate: 6,
+      landlordCap: 80,
+      yearsToRun: 12,
+    },
+    collapse: false,
+  },
+  {
+    id: 'supply-boom',
+    name: 'Supply Boom',
+    badge: 'High Build',
+    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    description: 'Aggressive new construction (12 homes/yr) with a tighter 35% landlord cap to test inventory absorption.',
+    values: {
+      initialHomeowners: 225,
+      initialLandlords: 75,
+      initialSeekersCount: 40,
+      newHomes: 12,
+      turnoverRate: 5,
+      landlordCap: 35,
+      yearsToRun: 12,
+    },
+    collapse: false,
+  },
+  {
+    id: 'credit-crunch',
+    name: '2008 Credit Crunch',
+    badge: 'Crash Mode',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    description: 'Starts in Mortgage Collapse mode with elevated turnover and stalled construction.',
+    values: {
+      initialHomeowners: 210,
+      initialLandlords: 90,
+      initialSeekersCount: 48,
+      newHomes: 1,
+      turnoverRate: 8,
+      landlordCap: 50,
+      yearsToRun: 12,
+    },
+    collapse: true,
+  },
+];
+
 export default function HousingSimulation() {
+  const [activePreset, setActivePreset] = useState('baseline');
+  const [resetNonce, setResetNonce] = useState(0);
   // --- Sort State ---
   const [sortBy, setSortBy] = useState('color'); // 'color', 'price', 'id'
   
@@ -216,8 +303,10 @@ export default function HousingSimulation() {
   const setupSimulation = useCallback(() => {
     unsoldInventory.current = [];
     nextSeekerId.current = 0;
+    nextHomeId.current = HOMES_TOTAL;
     seededRandom.current = createSeededRandom(INITIAL_SEED);
     cumulativeIncomeGrowth.current = 1.0;
+    setYear(1);
     marketResults.current = {
       purchasesByHomeowner: 0, purchasesByLandlord: 0,
       convertedToShortTerm: 0, displacements: 0,
@@ -405,7 +494,7 @@ export default function HousingSimulation() {
         approvalRate: 0.8,
         supplyDeficit: 0,
     });
-  }, [initialSeekersCount, initialHomeowners, initialLandlords, computeDisplayData]);
+  }, [initialSeekersCount, initialHomeowners, initialLandlords, computeDisplayData, resetNonce]);
 
   const advanceYear = useCallback(() => {
     const newStock = structuredClone(housingStock);
@@ -803,9 +892,27 @@ export default function HousingSimulation() {
   }, [simulationRunning, yearsToRun, advanceYear, year, simulationSpeed]);
 
   const handleRunSimulation = () => setSimulationRunning(prev => !prev);
-  const handleReset = () => {
-  window.location.reload();
+
+  const applyPreset = (preset) => {
+    setSimulationRunning(false);
+    setActivePreset(preset.id);
+    setInitialHomeowners(preset.values.initialHomeowners);
+    setInitialLandlords(preset.values.initialLandlords);
+    setInitialSeekersCount(preset.values.initialSeekersCount);
+    setNewHomes(preset.values.newHomes);
+    setTurnoverRate(preset.values.turnoverRate);
+    setLandlordCap(preset.values.landlordCap);
+    setYearsToRun(preset.values.yearsToRun);
+    setCollapseTriggered(Boolean(preset.collapse));
+    setResetNonce(n => n + 1);
   };
+
+  const handleReset = () => {
+    const preset = SCENARIO_PRESETS.find(p => p.id === activePreset) || SCENARIO_PRESETS[0];
+    applyPreset(preset);
+  };
+
+  const currentPresetMeta = SCENARIO_PRESETS.find(p => p.id === activePreset);
 
   return (
     <div className="w-full max-w-7xl mx-auto p-4 md:p-6 bg-slate-900 text-slate-100 rounded-3xl shadow-2xl border border-slate-800 font-sans mt-4">
@@ -840,8 +947,51 @@ export default function HousingSimulation() {
         <svg className="w-5 h-5 text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
         <span>
           To read about the mechanics of this simulation and download the source code, see the article: {' '}
-          <a href="https://nextvaldata.com/blog/2025-09-14-an-imperfect-model-for-an-imperfect-market/" className="text-indigo-455 text-indigo-400 hover:text-indigo-300 underline font-semibold" target="_blank" rel="noopener noreferrer">An Imperfect Model for an Imperfect Market</a>.
+          <a href="/blog/2025-09-14-an-imperfect-model-for-an-imperfect-market/" className="text-indigo-400 hover:text-indigo-300 underline font-semibold">An Imperfect Model for an Imperfect Market</a>.
         </span>
+      </div>
+
+      {/* One-Click Scenario Presets */}
+      <div className="mb-6 p-4 md:p-5 bg-slate-850 border border-slate-800 rounded-2xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <span aria-hidden="true">⚡</span>
+            Quick Scenario Presets
+          </span>
+          <span className="text-xs text-slate-400">
+            {currentPresetMeta
+              ? currentPresetMeta.description
+              : 'Custom parameters active — click any preset to reset and compare.'}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {SCENARIO_PRESETS.map((preset) => {
+            const isSelected = activePreset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => applyPreset(preset)}
+                aria-pressed={isSelected}
+                className={`text-left p-3 rounded-xl border transition-all ${
+                  isSelected
+                    ? 'bg-indigo-500/15 border-indigo-400/70 shadow-md ring-1 ring-indigo-400/40'
+                    : 'bg-slate-900/70 border-slate-800 hover:border-slate-600 hover:bg-slate-900'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-xs font-extrabold text-white">{preset.name}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${preset.badgeClass}`}>
+                    {preset.badge}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-snug text-slate-400 m-0">
+                  {preset.description}
+                </p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <main>
@@ -923,12 +1073,18 @@ export default function HousingSimulation() {
                   {simulationRunning ? 'Pause' : 'Run'}
                 </button>
                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                  <span>Years to Run:</span>
+                  <ParamLabel
+                    htmlFor="param-years-to-run"
+                    label="Years to Run"
+                    tooltip="Total simulation cycles to run automatically before pausing."
+                  />
                   <input 
+                    id="param-years-to-run"
                     type="number" 
                     value={yearsToRun} 
-                    onChange={e => setYearsToRun(Math.max(0, Number(e.target.value)))} 
-                    className="w-14 px-2 py-1 bg-slate-900 border border-slate-850 rounded-lg text-center font-bold text-white text-xs" 
+                    onChange={e => { setActivePreset('custom'); setYearsToRun(Math.max(1, Number(e.target.value))); }} 
+                    className="w-14 px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-center font-bold text-white text-xs" 
+                    min="1"
                   />
                 </div>
               </div>
@@ -1021,67 +1177,106 @@ export default function HousingSimulation() {
 
         {/* Parameters input grid */}
         <div className="bg-slate-850 p-5 rounded-2xl border border-slate-800 mt-6">
-          <h4 className="text-sm font-bold text-slate-305 text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-            Simulation Variables
-          </h4>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2 m-0">
+              <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              Simulation Variables
+            </h4>
+            <span className="text-[11px] text-slate-400">Hover or focus any <strong className="text-slate-300">?</strong> icon for mechanics</span>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Init Owners</label>
+              <ParamLabel
+                htmlFor="param-init-owners"
+                label="Init Owners"
+                tooltip="Starting owner-occupied homes out of 300 total units. Automatically stays balanced with Init Landlords."
+              />
               <input
+                id="param-init-owners"
                 type="number"
                 value={initialHomeowners}
-                onChange={e => updateBalancedOwnership('homeowners', Number(e.target.value))}
-                className="mt-1 px-2.5 py-1.5 bg-slate-955 bg-slate-950 border border-slate-850 rounded-lg text-white font-bold text-xs w-full text-center"
+                onChange={e => { setActivePreset('custom'); updateBalancedOwnership('homeowners', Number(e.target.value)); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
                 min="0"
                 max={HOMES_TOTAL}
               />
             </div>
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Init Landlords</label>
+              <ParamLabel
+                htmlFor="param-init-landlords"
+                label="Init Landlords"
+                tooltip="Starting investor-owned rental properties (including initial short-term rentals). Balances with Init Owners."
+              />
               <input
+                id="param-init-landlords"
                 type="number"
                 value={initialLandlords}
-                onChange={e => updateBalancedOwnership('landlords', Number(e.target.value))}
-                className="mt-1 px-2.5 py-1.5 bg-slate-955 bg-slate-950 border border-slate-850 rounded-lg text-white font-bold text-xs w-full text-center"
+                onChange={e => { setActivePreset('custom'); updateBalancedOwnership('landlords', Number(e.target.value)); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
                 min="0"
                 max={HOMES_TOTAL}
               />
             </div>
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Seeker Pool</label>
+              <ParamLabel
+                htmlFor="param-seeker-pool"
+                label="Seeker Pool"
+                tooltip="Households actively looking to rent or buy at Year 1. Larger seeker pools increase price and rent pressure."
+              />
               <input
+                id="param-seeker-pool"
                 type="number"
                 value={initialSeekersCount}
-                onChange={e => setInitialSeekersCount(Number(e.target.value))}
-                className="mt-1 px-2.5 py-1.5 bg-slate-955 bg-slate-950 border border-slate-850 rounded-lg text-white font-bold text-xs w-full text-center"
+                onChange={e => { setActivePreset('custom'); setInitialSeekersCount(Math.max(0, Number(e.target.value))); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
+                min="0"
               />
             </div>
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">New Homes/Yr</label>
+              <ParamLabel
+                htmlFor="param-new-homes"
+                label="New Homes/Yr"
+                tooltip="Target new units proposed each year. Actual completions depend on zoning approval odds, which drop as landlord concentration rises."
+              />
               <input
+                id="param-new-homes"
                 type="number"
                 value={newHomes}
-                onChange={e => setNewHomes(Number(e.target.value))}
-                className="mt-1 px-2.5 py-1.5 bg-slate-955 bg-slate-950 border border-slate-850 rounded-lg text-white font-bold text-xs w-full text-center"
+                onChange={e => { setActivePreset('custom'); setNewHomes(Math.max(0, Number(e.target.value))); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
+                min="0"
               />
             </div>
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Turnover %</label>
+              <ParamLabel
+                htmlFor="param-turnover"
+                label="Turnover %"
+                tooltip="Percentage of existing homes that go up for sale each year. Higher turnover creates more listings and ownership shifts."
+              />
               <input
+                id="param-turnover"
                 type="number"
                 value={turnoverRate}
-                onChange={e => setTurnoverRate(Number(e.target.value))}
-                className="mt-1 px-2.5 py-1.5 bg-slate-955 bg-slate-950 border border-slate-850 rounded-lg text-white font-bold text-xs w-full text-center"
+                onChange={e => { setActivePreset('custom'); setTurnoverRate(Math.max(0, Number(e.target.value))); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
+                min="0"
+                max="100"
               />
             </div>
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
-              <label className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Landlord Cap %</label>
+              <ParamLabel
+                htmlFor="param-landlord-cap"
+                label="Landlord Cap %"
+                tooltip="Maximum share of total housing stock investors may own. Once reached, new sales favor prospective homeowners and unsold inventory depreciates faster."
+              />
               <input
+                id="param-landlord-cap"
                 type="number"
                 value={landlordCap}
-                onChange={e => setLandlordCap(Number(e.target.value))}
-                className="mt-1 px-2.5 py-1.5 bg-slate-955 bg-slate-950 border border-slate-850 rounded-lg text-white font-bold text-xs w-full text-center"
+                onChange={e => { setActivePreset('custom'); setLandlordCap(Math.max(0, Math.min(100, Number(e.target.value)))); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
+                min="0"
+                max="100"
               />
             </div>
           </div>
