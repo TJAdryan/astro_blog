@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-03T15:25:42.190Z",
+    "status": "Service Change",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are skipping Parkside Av, Beverley Rd, Cortelyou Rd, Avenue H, Avenue J, and Avenue M."
+    ]
+  },
+  {
     "date": "2026-12-02T11:28:12.190Z",
     "status": "Delays",
     "details": [
@@ -206,14 +213,6 @@
     "status": "Service Change",
     "details": [
       "Northbound: 96 St-bound trains are running in 2 sections: between Coney Island - Stillwell Av and 96 St, and between 86 St (W 7 St) and 96 St via <N>."
-    ]
-  },
-  {
-    "date": "2026-10-30T18:21:13.002Z",
-    "status": "Delays",
-    "details": [
-      "Northbound: 96 St-bound trains are having longer wait times between Canal St and DeKalb Av (up to 14 mins, normally every 10 mins).",
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 96 St and W 8 St - NY Aquarium (up to 13 mins, normally every 9 mins)."
     ]
   }
 ]
