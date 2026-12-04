@@ -134,7 +134,7 @@
 
         const now = new Date();
         const currentYear = now.getFullYear();
-        const start = new Date(currentYear, 11, 10); // Dec 10
+        const start = new Date(currentYear, 11, 4); // Dec 4
         const end = new Date(currentYear, 11, 31, 23, 59, 59); // Dec 31 end of day
 
         const isLocalDev =
@@ -145,7 +145,7 @@
             urlParams.get("holiday") === "true" ||
             urlParams.get("holiday") === "1";
 
-        // Check if within date range (Dec 10 - Dec 31), or running on local dev / preview param
+        // Check if within date range (Dec 4 - Dec 31), or running on local dev / preview param
         if ((now >= start && now <= end) || isLocalDev || forceHolidayParam) {
             toggleBtn.hidden = false;
 
