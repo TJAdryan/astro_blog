@@ -54,6 +54,35 @@ const ParamLabel = ({ htmlFor, label, tooltip }) => (
   </div>
 );
 
+// --- Mortgage & Affordability Helpers ---
+// Standard 30-year fixed P&I + ~1.25%/yr property tax & insurance (PITI)
+const calcMonthlyHousingPayment = (homePrice, annualRatePct) => {
+  const loanAmount = homePrice * 0.80; // 20% down payment
+  const monthlyRate = Math.max(0, annualRatePct / 100) / 12;
+  const termMonths = 360;
+  const monthlyPI =
+    monthlyRate === 0
+      ? loanAmount / termMonths
+      : loanAmount *
+        ((monthlyRate * Math.pow(1 + monthlyRate, termMonths)) /
+          (Math.pow(1 + monthlyRate, termMonths) - 1));
+  const monthlyTaxIns = (homePrice * 0.0125) / 12;
+  return monthlyPI + monthlyTaxIns;
+};
+
+// Classic 28% front-end housing ratio for financed buyers; high-income cash-capable buyers bypass rate limits
+const canSeekerAffordHome = (seeker, homePrice, annualRatePct) => {
+  if (!seeker || !homePrice || homePrice <= 0) return false;
+  if (seeker.income >= homePrice * 0.65) return true; // Wealthy / cash-capable buyer
+  const monthlyIncome = seeker.income / 12;
+  const monthlyPayment = calcMonthlyHousingPayment(homePrice, annualRatePct);
+  return monthlyPayment / monthlyIncome <= 0.28;
+};
+
+// Rate lock-in: when mortgage rates rise above 4.5%, fewer existing homeowners list their homes
+const calcRateLockInFactor = (annualRatePct) =>
+  annualRatePct > 4.5 ? Math.max(0.35, 1 - (annualRatePct - 4.5) * 0.14) : 1.0;
+
 // --- Main App Component ---
 // Default values for simulation
 const DEFAULT_VALUES = {
@@ -63,6 +92,7 @@ const DEFAULT_VALUES = {
   newHomes: 3,
   turnoverRate: 4,
   landlordCap: 45,
+  mortgageRate: 6.0,
   yearsToRun: 10
 };
 
@@ -72,16 +102,16 @@ const SCENARIO_PRESETS = [
     name: 'Balanced Baseline',
     badge: 'Default',
     badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    description: '75% owner-occupied with steady construction and a 45% landlord cap.',
+    description: '75% owner-occupied, 6.0% mortgage rate, steady construction, and a 45% landlord cap.',
     values: { ...DEFAULT_VALUES },
     collapse: false,
   },
   {
     id: 'investor-squeeze',
     name: 'Investor Squeeze',
-    badge: 'High Demand',
+    badge: 'High Rate',
     badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
-    description: 'Higher landlord share & 80% cap with tight supply—watch rents climb and affordability tighten.',
+    description: '7.25% rate triggers homeowner lock-in & squeezes mortgaged buyers while cash investors and top earners keep buying.',
     values: {
       initialHomeowners: 180,
       initialLandlords: 120,
@@ -89,6 +119,7 @@ const SCENARIO_PRESETS = [
       newHomes: 2,
       turnoverRate: 6,
       landlordCap: 80,
+      mortgageRate: 7.25,
       yearsToRun: 12,
     },
     collapse: false,
@@ -98,7 +129,7 @@ const SCENARIO_PRESETS = [
     name: 'Supply Boom',
     badge: 'High Build',
     badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-    description: 'Aggressive new construction (12 homes/yr) with a tighter 35% landlord cap to test inventory absorption.',
+    description: '5.5% rate + aggressive construction (12 homes/yr) and a 35% landlord cap to cool prices and expand ownership.',
     values: {
       initialHomeowners: 225,
       initialLandlords: 75,
@@ -106,6 +137,7 @@ const SCENARIO_PRESETS = [
       newHomes: 12,
       turnoverRate: 5,
       landlordCap: 35,
+      mortgageRate: 5.5,
       yearsToRun: 12,
     },
     collapse: false,
@@ -115,7 +147,7 @@ const SCENARIO_PRESETS = [
     name: '2008 Credit Crunch',
     badge: 'Crash Mode',
     badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-    description: 'Starts in Mortgage Collapse mode with elevated turnover and stalled construction.',
+    description: 'Starts in Mortgage Collapse mode at 6.5% with elevated turnover and stalled construction.',
     values: {
       initialHomeowners: 210,
       initialLandlords: 90,
@@ -123,6 +155,7 @@ const SCENARIO_PRESETS = [
       newHomes: 1,
       turnoverRate: 8,
       landlordCap: 50,
+      mortgageRate: 6.5,
       yearsToRun: 12,
     },
     collapse: true,
@@ -170,6 +203,9 @@ export default function HousingSimulation() {
   const [newHomes, setNewHomes] = useState(DEFAULT_VALUES.newHomes);
   const [turnoverRate, setTurnoverRate] = useState(DEFAULT_VALUES.turnoverRate);
   const [landlordCap, setLandlordCap] = useState(DEFAULT_VALUES.landlordCap);
+  const [mortgageRate, setMortgageRate] = useState(DEFAULT_VALUES.mortgageRate);
+  const mortgageRateRef = useRef(DEFAULT_VALUES.mortgageRate);
+  mortgageRateRef.current = mortgageRate;
   const [yearsToRun, setYearsToRun] = useState(DEFAULT_VALUES.yearsToRun);
 
   // Function to handle balanced updates between homeowners and landlords
@@ -256,19 +292,16 @@ export default function HousingSimulation() {
       (h.status === 'OwnerOccupied' || h.status === 'Occupied')
     ).length;
     const totalPopulation = housedPopulation + seekers.length;
-    // Calculate real mortgage eligibility considering market conditions
-    const landlordOwnershipRatio = stock.filter(h => h.ownerType === 'landlord').length / stock.length;
-    const canBuyersPurchase = landlordOwnershipRatio < (landlordCap / 100);
-    
-    // Calculate affordability based on lowest-priced available homes
+    // Calculate affordability based on lowest-priced available homes (using live mortgage rate)
     const availableHomes = stock.filter(h => h.status === 'Unsold' || h.status === 'UnsoldNew');
     const lowestPrice = availableHomes.length > 0 
       ? Math.min(...availableHomes.map(h => h.price))
       : medianPrice;
-    
-    // Only count mortgage eligible if they can actually buy (landlord cap not reached AND can afford cheapest home)
-    const mortgageEligible = canBuyersPurchase ? 
-      seekers.filter(s => s.income * AFFORDABILITY_MULTIPLIER >= lowestPrice).length : 0;
+
+    // Count seekers who can qualify under current mortgage rate (or buy cash)
+    const activeRate = mortgageRateRef.current;
+    const mortgageEligible = seekers.filter(s => canSeekerAffordHome(s, lowestPrice, activeRate)).length;
+    const medianMonthlyPITI = medianPrice > 0 ? Math.round(calcMonthlyHousingPayment(medianPrice, activeRate)) : 0;
     
     const shortTermRentals = stock.filter(h => h.usage === 'ShortTermRental').length;
 
@@ -292,6 +325,7 @@ export default function HousingSimulation() {
       medianRentBurden,
       totalPopulation,
       mortgageEligible,
+      medianMonthlyPITI,
       shortTermRentals,
       landlordConcentration: yearStats.landlordConcentration,
       approvalRate: yearStats.approvalRate,
@@ -557,12 +591,16 @@ export default function HousingSimulation() {
       // Always include all unsold homes in the for-sale pool
       const unsoldHomes = newStock.filter(h => h.status === 'Unsold' || h.status === 'UnsoldNew');
       
-      // Calculate homes that could newly enter the market
+      // Calculate homes that could newly enter the market (apply rate lock-in when rates exceed 4.5%)
+      const lockInFactor = calcRateLockInFactor(mortgageRate);
       const homesForSaleIndices = new Set();
-      const newListingsCount = Math.floor(newStock.length * (turnoverRate / 100));
-      while (homesForSaleIndices.size < newListingsCount && homesForSaleIndices.size < newStock.length) {
+      const targetListings = Math.floor(newStock.length * (turnoverRate / 100) * lockInFactor);
+      const maxAvailableToList = Math.max(0, newStock.length - unsoldHomes.length);
+      const newListingsCount = Math.min(targetListings, maxAvailableToList);
+      let attempts = 0;
+      while (homesForSaleIndices.size < newListingsCount && attempts < newStock.length * 4) {
+        attempts++;
         const idx = Math.floor(seededRandom.current() * newStock.length);
-        // Only add if it's not already unsold
         if (!unsoldHomes.includes(newStock[idx])) {
           homesForSaleIndices.add(idx);
         }
@@ -603,17 +641,8 @@ export default function HousingSimulation() {
             totalLandlordCapital.current -= home.originalPrice;
           }
         }
-        // First, determine who can afford the home
-        const affordableSeekers = newSeekerPool.filter(s => {
-          const canAfford = s.income * AFFORDABILITY_MULTIPLIER >= home.price;
-          // More lenient payment ratio check - using net price after down payment
-          const downPayment = home.price * 0.20; // Assume 20% down payment
-          const loanAmount = home.price - downPayment;
-          const monthlyPayment = (loanAmount / AFFORDABILITY_MULTIPLIER) / 12;
-          const monthlyIncome = s.income / 12;
-          const paymentRatio = monthlyPayment / monthlyIncome;
-          return canAfford && paymentRatio <= 0.36; // 36% DTI ratio max, more standard
-        });
+        // First, determine who can afford the home under current mortgage rate (or cash-capable bypass)
+        const affordableSeekers = newSeekerPool.filter(s => canSeekerAffordHome(s, home.price, mortgageRate));
         
         const seekerInTheRunning = affordableSeekers.length > 0;
         
@@ -797,9 +826,9 @@ export default function HousingSimulation() {
     const finalVacantRentals = newStock.filter(h => h.status === 'Vacant' && h.usage === 'LongTermRental').length;
     const rentalVacancyRate = totalRentals > 0 ? finalVacantRentals / totalRentals : 0;
 
-    // Calculate how many seekers can actually afford the median home
+    // Calculate how many seekers can actually afford the median home at current mortgage rate
     const medianHomePrice = [...newStock].sort((a,b) => a.price - b.price)[Math.floor(newStock.length / 2)].price;
-    const qualifiedBuyers = newSeekerPool.filter(s => s.income * AFFORDABILITY_MULTIPLIER >= medianHomePrice).length;
+    const qualifiedBuyers = newSeekerPool.filter(s => canSeekerAffordHome(s, medianHomePrice, mortgageRate)).length;
     const qualifiedRatio = seekerCountNow > 0 ? qualifiedBuyers / seekerCountNow : 0;
 
     // Market-wide appreciation / depreciation (comps & supply-demand pressure)
@@ -903,11 +932,25 @@ export default function HousingSimulation() {
         approvalRate: zoningApprovalChance,
         supplyDeficit,
     });
-  }, [housingStock, seekerPool, turnoverRate, newHomes, computeDisplayData, collapseTriggered, landlordCap]);
+  }, [housingStock, seekerPool, turnoverRate, newHomes, computeDisplayData, collapseTriggered, landlordCap, mortgageRate]);
 
   useEffect(() => {
     setupSimulation();
   }, [setupSimulation]);
+
+  // Update Mortgage-Eligible & monthly PITI live when rate changes mid-simulation without resetting Year
+  useEffect(() => {
+    if (housingStock.length === 0) return;
+    const prices = housingStock.map(h => h.price).sort((a, b) => a - b);
+    const medianPrice = prices[Math.floor(prices.length / 2)] || 0;
+    const availableHomes = housingStock.filter(h => h.status === 'Unsold' || h.status === 'UnsoldNew');
+    const lowestPrice = availableHomes.length > 0
+      ? Math.min(...availableHomes.map(h => h.price))
+      : medianPrice;
+    const mortgageEligible = seekerPool.filter(s => canSeekerAffordHome(s, lowestPrice, mortgageRate)).length;
+    const medianMonthlyPITI = medianPrice > 0 ? Math.round(calcMonthlyHousingPayment(medianPrice, mortgageRate)) : 0;
+    setDisplayData(prev => ({ ...prev, mortgageEligible, medianMonthlyPITI }));
+  }, [mortgageRate, housingStock, seekerPool]);
 
   useEffect(() => {
     if (!simulationRunning) return;
@@ -929,6 +972,7 @@ export default function HousingSimulation() {
     setNewHomes(preset.values.newHomes);
     setTurnoverRate(preset.values.turnoverRate);
     setLandlordCap(preset.values.landlordCap);
+    setMortgageRate(preset.values.mortgageRate);
     setYearsToRun(preset.values.yearsToRun);
     setCollapseTriggered(Boolean(preset.collapse));
     setResetNonce(n => n + 1);
@@ -1032,7 +1076,11 @@ export default function HousingSimulation() {
           <Card label="Seeking Housing" value={displayData.seekerCount} />
           <Card label="Homeowners" value={displayData.homeowners} subValue={displayData.pctOwnerOccupied} />
           <Card label="Landlords" value={displayData.landlords} subValue={displayData.pctLandlords} />
-          <Card label="Mortgage-Eligible" value={displayData.mortgageEligible} subValue="Cheapest Home Capable" />
+          <Card
+            label="Mortgage-Eligible"
+            value={displayData.mortgageEligible}
+            subValue={displayData.medianMonthlyPITI ? `~$${displayData.medianMonthlyPITI.toLocaleString()}/mo @ ${mortgageRate}%` : 'Cheapest Home Capable'}
+          />
           <Card label="Median Price" value={displayData.medianPrice ? `$${Math.round(displayData.medianPrice / 1000)}k` : 'N/A'} subValue={displayData.pctMedianPrice} />
           <Card label="Median Seeker Income" value={displayData.seekerCount > 0 ? `$${Math.round((displayData.medianIncome || 0)/1000)}k` : 'N/A'} subValue={displayData.pctMedianIncome} />
           <Card label="Median Homeowner Income" value={displayData.medianHomeownerIncome > 0 ? `$${Math.round(displayData.medianHomeownerIncome / 1000)}k` : 'N/A'} subValue={displayData.pctMedianHomeownerIncome} />
@@ -1211,7 +1259,7 @@ export default function HousingSimulation() {
             </h4>
             <span className="text-[11px] text-slate-400">Hover or focus any <strong className="text-slate-300">?</strong> icon for mechanics</span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
               <ParamLabel
                 htmlFor="param-init-owners"
@@ -1278,7 +1326,7 @@ export default function HousingSimulation() {
               <ParamLabel
                 htmlFor="param-turnover"
                 label="Turnover %"
-                tooltip="Percentage of existing homes that go up for sale each year. Higher turnover creates more listings and ownership shifts."
+                tooltip="Base annual percentage of homes listed for sale. High mortgage rates (>4.5%) trigger homeowner lock-in, reducing effective listings."
               />
               <input
                 id="param-turnover"
@@ -1304,6 +1352,23 @@ export default function HousingSimulation() {
                 className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
                 min="0"
                 max="100"
+              />
+            </div>
+            <div className="flex flex-col bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+              <ParamLabel
+                htmlFor="param-mortgage-rate"
+                label="Mortgage %"
+                tooltip="30-year fixed mortgage interest rate (20% down, 28% PITI limit). Higher rates squeeze financed buyers and trigger homeowner lock-in above 4.5%, while wealthy cash-capable buyers still transact."
+              />
+              <input
+                id="param-mortgage-rate"
+                type="number"
+                step="0.25"
+                value={mortgageRate}
+                onChange={e => { setActivePreset('custom'); setMortgageRate(Math.max(0, Math.min(15, Number(e.target.value)))); }}
+                className="mt-1.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-white font-bold text-xs w-full text-center"
+                min="0"
+                max="15"
               />
             </div>
           </div>
