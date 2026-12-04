@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-04T21:17:41.283Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at DeKalb Av (up to 19 mins, normally every 10 mins)."
+    ]
+  },
+  {
     "date": "2026-12-03T15:25:42.190Z",
     "status": "Service Change",
     "details": [
@@ -206,13 +213,6 @@
     "status": "Service Change",
     "details": [
       "Northbound: Some 96 St-bound trains are skipping 72 St, and 86 St."
-    ]
-  },
-  {
-    "date": "2026-10-31T17:27:44.301Z",
-    "status": "Service Change",
-    "details": [
-      "Northbound: 96 St-bound trains are running in 2 sections: between Coney Island - Stillwell Av and 96 St, and between 86 St (W 7 St) and 96 St via <N>."
     ]
   }
 ]
