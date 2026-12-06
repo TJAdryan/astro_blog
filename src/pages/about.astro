@@ -12,7 +12,12 @@ export const prerender = true;
 	<div class="profile-header">
 		<div class="profile-header-inner">
 			<div class="profile-layout">
-				<div class="profile-img-container">
+				<button
+					type="button"
+					id="profile-hat-toggle"
+					class="profile-img-container"
+					aria-label="Dominick Ryan portrait"
+				>
 					<img
 						src="/img/about/profileme.jpg"
 						alt="Dominick Ryan"
@@ -66,7 +71,7 @@ export const prerender = true;
 							<circle cx="101" cy="69" r="13" fill="url(#about-santa-pom)" />
 						</g>
 					</svg>
-				</div>
+				</button>
 				<div class="profile-text">
 					<h1 class="profile-title">
 						Dominick Ryan
@@ -233,6 +238,18 @@ export const prerender = true;
 			flex: 0 0 150px;
 			width: 150px;
 			height: 150px;
+			padding: 0;
+			border: none;
+			background: transparent;
+			cursor: default;
+		}
+		.profile-img-container:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 4px;
+			border-radius: 50%;
+		}
+		:global(html.holiday-mode) .profile-img-container {
+			cursor: pointer;
 		}
 		.profile-img {
 			width: 150px;
@@ -252,10 +269,15 @@ export const prerender = true;
 			height: 78px;
 			pointer-events: none;
 			transform: rotate(-20deg);
+			transition: transform 0.3s ease, opacity 0.25s ease;
 			z-index: 5;
 		}
 		:global(html.holiday-mode) .profile-santa-hat {
 			display: block;
+		}
+		:global(html.holiday-mode) .profile-img-container.hat-removed .profile-santa-hat {
+			opacity: 0;
+			transform: translateY(-22px) rotate(-34deg) scale(0.85);
 		}
 		:global(html.holiday-mode) .profile-img {
 			box-shadow:
@@ -429,4 +451,53 @@ export const prerender = true;
 			color: #2e8b57;
 		}
 	</style>
+
+	<script>
+		function initProfileSantaHatToggle() {
+			const container = document.getElementById("profile-hat-toggle");
+			if (!container || container.dataset.bound) return;
+			container.dataset.bound = "true";
+
+			const STORAGE_KEY = "about-santa-hat-removed";
+
+			const syncState = (removed: boolean) => {
+				container.classList.toggle("hat-removed", removed);
+				const isHoliday = document.documentElement.classList.contains("holiday-mode");
+				if (isHoliday) {
+					container.title = removed
+						? "Click to put the Santa hat back on"
+						: "Click to remove the Santa hat";
+					container.setAttribute(
+						"aria-label",
+						removed
+							? "Dominick Ryan portrait (click to put Santa hat back on)"
+							: "Dominick Ryan portrait (click to remove Santa hat)",
+					);
+				} else {
+					container.removeAttribute("title");
+					container.setAttribute("aria-label", "Dominick Ryan portrait");
+				}
+			};
+
+			try {
+				syncState(sessionStorage.getItem(STORAGE_KEY) === "true");
+			} catch {
+				syncState(false);
+			}
+
+			container.addEventListener("click", () => {
+				if (!document.documentElement.classList.contains("holiday-mode")) return;
+				const nextRemoved = !container.classList.contains("hat-removed");
+				try {
+					sessionStorage.setItem(STORAGE_KEY, String(nextRemoved));
+				} catch {
+					// Ignore storage errors
+				}
+				syncState(nextRemoved);
+			});
+		}
+
+		initProfileSantaHatToggle();
+		document.addEventListener("astro:page-load", initProfileSantaHatToggle);
+	</script>
 </Layout>
