@@ -484,5 +484,23 @@
     "source": "arXiv",
     "topic": "Python",
     "dateAdded": "2026-12-01T03:22:17.025Z"
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.37262v2",
+    "title": "CAD-from-Code: A Programmatic Data Engine for CAD Synthesis and Deterministic Evaluation",
+    "summary": "High-quality data for 3D computer-aided design (CAD) are difficult to scale because geometry, engineering drawings, annotations, and assembly semantics are often created separately. We introduce CAD-from-Code, a programmatic data engine that compiles shared executable recipes and random seeds into validated boundary-representation (B-Rep) parts, dimensioned drawings, structured annotations, and multi-part assemblies. This shared generative specification defines ground truth, controls geometric complexity and diversity, and enables deterministic replay and provenance tracing. Stage-wise validation checks verify geometric validity, task consistency, and assembly constraints. The framework rapidly generates feature-rich cases with higher average geometric complexity than the expert reference sample, without per-case expert design or LLM-generated reference answers. We construct benchmark covering 3D CAD reconstruction, annotation recovery, and assembly, with a deterministic offline evaluator requiring no LLM judges. Six LLM-based agents achieve overall scores of 0.293-0.727, revealing differences in model capabilities. On reconstruction tasks, synthetic and expert-designed cases yield similar overall mean scores and model performance trends. These results support low-cost, reproducible generation of CAD evaluation tasks with verifiable ground truth.",
+    "link": "https://arxiv.org/abs/2611.37262v2",
+    "source": "arXiv",
+    "topic": "Data Engineering",
+    "dateAdded": "2026-12-08T02:43:32.756Z"
+  },
+  {
+    "id": "http://arxiv.org/abs/2611.06947v1",
+    "title": "How Python Audio Libraries Change Across Releases: Module Structure and Documentation",
+    "summary": "Developers who upgrade a Python audio library need to know what changed in the code they import and whether the release notes say so. Release notes and breaking changes have been mined for general software, but the module structure of audio libraries and its documentation have not been studied together. We mine 56 audio repositories used in machine learning workflows: the import graph of 49 packages at 1,395 releases, joined to 20,864 release-note and changelog entries, labeled by three open-weight language models and checked against two human coders. We find that (1) the set of a package's top-level modules is unchanged in 86.1% of consecutive release pairs, while the set of module files is unchanged in 61.4%. (2) A major increment changes the top level 5.2 times as often as another increment, and major and 0.x minor increments together account for 48.7% of the observed changes. (3) When a release removes modules, its notes name 8.9% of the removal units under a lexical match, an estimated 4.3% after a hand check of the matches. (4) Longer notes are more likely to contain an entry labeled as structural, and within each length band this proportion is also higher for releases with module removals. We intend to release the aligned dataset and the pipeline",
+    "link": "https://arxiv.org/abs/2611.06947v1",
+    "source": "arXiv",
+    "topic": "Python",
+    "dateAdded": "2026-12-08T02:43:34.162Z"
   }
 ]
