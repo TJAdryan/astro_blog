@@ -7,7 +7,7 @@ export const prerender = true;
 
 <BaseLayout
   title={`Contact | ${SITE_TITLE}`}
-  description="Get in touch with Dominick Ryan for data engineering discussions, questions about blog posts, or collaboration opportunities."
+  description="Get in touch with Dominick Ryan about blog posts, cloud infrastructure, systems automation, data engineering, or collaboration."
 >
   <div class="container">
     <div class="hero-section">
@@ -18,14 +18,15 @@ export const prerender = true;
             <span class="accent-text inline-block">Touch</span>
           </h1>
           <p class="hero-subtitle">
-            I'm always keen to connect with fellow data enthusiasts and
-            developers.
+            Always happy to connect with engineers, builders, and curious
+            readers.
           </p>
         </div>
         <div class="hero-intro">
           <p class="intro-text">
-            For questions about my blog posts, data engineering discussions,
-            collaboration opportunities, or general analytics chat.
+            Reach out about blog posts, cloud infrastructure, identity and
+            automation trade-offs, data engineering, or anything else on the
+            site.
           </p>
         </div>
       </div>
@@ -51,12 +52,51 @@ export const prerender = true;
           The best way to reach me for questions, feedback, or just to say
           hello. I typically respond within 1-2 business days.
         </p>
-        <a
-          href="mailto:dominick@nextvaldata.com"
-          class="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
-        >
-          dominick@nextvaldata.com
-        </a>
+        <div class="email-actions">
+          <a
+            href="mailto:dominick@nextvaldata.com"
+            class="text-blue-600 dark:text-blue-400 hover:underline font-semibold"
+          >
+            dominick@nextvaldata.com
+          </a>
+          <button
+            type="button"
+            id="copy-email-btn"
+            class="copy-email-btn"
+            data-email="dominick@nextvaldata.com"
+            aria-label="Copy email address dominick@nextvaldata.com"
+          >
+            <svg
+              class="copy-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg
+              class="check-icon"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="copy-email-label">Copy</span>
+          </button>
+          <span id="copy-email-status" class="sr-only" role="status" aria-live="polite"></span>
+        </div>
       </div>
 
       <!-- Social Media -->
@@ -245,4 +285,144 @@ export const prerender = true;
       padding: 0 0.5rem;
     }
   }
+
+  .email-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .copy-email-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      transform 0.12s ease;
+  }
+
+  .copy-email-btn:hover {
+    background: #e2e8f0;
+    border-color: var(--accent, #ff6b35);
+    color: var(--accent, #ff6b35);
+  }
+
+  .copy-email-btn:active {
+    transform: translateY(1px);
+  }
+
+  .copy-email-btn:focus-visible {
+    outline: 2px solid var(--accent, #ff6b35);
+    outline-offset: 2px;
+  }
+
+  .copy-email-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .copy-email-btn .check-icon {
+    display: none;
+  }
+
+  .copy-email-btn.copied {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: #10b981;
+    color: #047857;
+  }
+
+  .copy-email-btn.copied .copy-icon {
+    display: none;
+  }
+
+  .copy-email-btn.copied .check-icon {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .copy-email-btn {
+      color: #e2e8f0;
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .copy-email-btn:hover {
+      background: #475569;
+      border-color: var(--accent, #ff6b35);
+      color: #ffffff;
+    }
+
+    .copy-email-btn.copied {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+  }
+
+  :global(html.holiday-mode) .copy-email-btn:hover {
+    border-color: #2e8b57;
+    color: #2e8b57;
+  }
 </style>
+
+<script>
+  function initCopyEmailButton() {
+    const btn = document.getElementById("copy-email-btn") as HTMLButtonElement | null;
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = "true";
+
+    const label = btn.querySelector(".copy-email-label");
+    const status = document.getElementById("copy-email-status");
+    const email = btn.dataset.email || "dominick@nextvaldata.com";
+    let resetTimer: number | undefined;
+
+    const markCopied = () => {
+      btn.classList.add("copied");
+      if (label) label.textContent = "Copied!";
+      if (status) status.textContent = "Email address copied to clipboard.";
+      if (resetTimer) window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        btn.classList.remove("copied");
+        if (label) label.textContent = "Copy";
+        if (status) status.textContent = "";
+      }, 2000);
+    };
+
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        markCopied();
+      } catch {
+        const textarea = document.createElement("textarea");
+        textarea.value = email;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          markCopied();
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      }
+    });
+  }
+
+  initCopyEmailButton();
+  document.addEventListener("astro:page-load", initCopyEmailButton);
+</script>
