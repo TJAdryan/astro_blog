@@ -21,6 +21,7 @@ const EXCLUDED_SITEMAP_PATHS = new Set([
     '/vaultrunner',
     '/housing_simulation',
     '/us-housing-model',
+    '/stories',
 ]);
 
 // https://astro.build/config
@@ -44,6 +45,9 @@ export default defineConfig({
                 const pathname = new URL(page).pathname
                     .replace(/\/+$/, '')
                     .toLowerCase();
+                if (pathname === '/stories' || pathname.startsWith('/stories/')) {
+                    return false;
+                }
                 return !EXCLUDED_SITEMAP_PATHS.has(pathname);
             },
         }),

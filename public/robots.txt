@@ -12,3 +12,4 @@ Disallow: /tracker
 Disallow: /login
 Disallow: /unauthorized
 Disallow: /abyss
+Disallow: /stories

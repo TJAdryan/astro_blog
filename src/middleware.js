@@ -14,6 +14,11 @@ const isProtectedPageRoute = createRouteMatcher([
     "/tracker(.*)",
 ]);
 
+const isNoIndexRoute = createRouteMatcher([
+    "/stories",
+    "/stories/(.*)",
+]);
+
 const SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -25,12 +30,15 @@ const SECURITY_HEADERS = {
         "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests;",
 };
 
-function withSecurityHeaders(response) {
+function withSecurityHeaders(response, extraHeaders = {}) {
     const headers = new Headers(response.headers);
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
         if (!headers.has(key)) {
             headers.set(key, value);
         }
+    }
+    for (const [key, value] of Object.entries(extraHeaders)) {
+        headers.set(key, value);
     }
     return new Response(response.body, {
         status: response.status,
@@ -55,5 +63,8 @@ export const onRequest = clerkMiddleware(async (auth, context, next) => {
     }
 
     const response = await next();
-    return withSecurityHeaders(response);
+    const extraHeaders = isNoIndexRoute(request)
+        ? { "X-Robots-Tag": "noindex, nofollow, noai, noimageai" }
+        : {};
+    return withSecurityHeaders(response, extraHeaders);
 });

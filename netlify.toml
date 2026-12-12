@@ -30,3 +30,13 @@
   for = "/sitemap-*.xml"
   [headers.values]
     Content-Type = "application/xml"
+
+[[headers]]
+  for = "/stories"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noai, noimageai"
+
+[[headers]]
+  for = "/stories/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noai, noimageai"
