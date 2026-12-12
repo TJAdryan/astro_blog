@@ -30,8 +30,42 @@ const description = "Real-time Q and B train arrivals, interactive 20-stop corri
       <QTrainTracker client:load />
     </div>
 
-    <!-- Dedicated Brighton Line History Banner Link -->
-    <section class="mt-16 border-t border-slate-200 dark:border-slate-800 pt-12 max-w-lg mx-auto">
+    <!-- 2026 Q Train Wrapped & Brighton Line History Links -->
+    <section class="mt-16 border-t border-slate-200 dark:border-slate-800 pt-12 max-w-lg mx-auto space-y-5">
+      <!-- 2026 Q Train Wrapped Card -->
+      <div class="wrapped-promo-card bg-slate-950 text-white rounded-3xl p-6 border border-[#FCCC0A]/40 shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.01] group relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[#FCCC0A]/15 blur-2xl pointer-events-none"></div>
+
+        <div class="flex items-start gap-4 relative z-10">
+          <div class="w-12 h-12 rounded-full bg-[#FCCC0A] text-black font-black text-xl flex items-center justify-center flex-shrink-0 border-2 border-black shadow">
+            Q
+          </div>
+
+          <div class="flex-1 space-y-2">
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#FCCC0A]/20 text-[#FCCC0A] text-[10px] font-black uppercase tracking-wider">
+              Year in Review · 2026
+            </div>
+            <h3 class="text-xl font-black text-white tracking-tight leading-tight group-hover:text-[#FCCC0A] transition-colors m-0">
+              2026 Q Train Wrapped
+            </h3>
+            <p class="text-slate-300 text-sm leading-relaxed font-medium m-0">
+              Explore 313+ daily snapshots from 2026—worst wait of the year, best streak, day-of-week reliability, seasonal patterns, and a clickable year-in-pixels calendar.
+            </p>
+            <div class="pt-2">
+              <a
+                href="/q-train-wrapped"
+                class="inline-flex items-center gap-1.5 text-sm font-black text-[#FCCC0A] hover:text-yellow-300"
+              >
+                Open 2026 Wrapped
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="brighton-timeline-card bg-gradient-to-br from-slate-50 to-white dark:from-slate-800/20 dark:to-slate-900/30 rounded-3xl p-6 border border-slate-200/60 dark:border-slate-800/80 shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.01] group relative overflow-hidden">
         
         <!-- Subtle background decorative element representing subway line layout -->

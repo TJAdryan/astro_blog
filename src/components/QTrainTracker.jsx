@@ -1617,7 +1617,7 @@ const QTrainTracker = () => {
           </button>
         </div>
 
-        <div className="pt-1">
+        <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
           <a
             href="/q-train-history"
             className="inline-flex items-center justify-center px-4 py-2 border border-blue-200 dark:border-blue-800/70 text-sm font-semibold rounded-lg text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors shadow-sm"
@@ -1637,7 +1637,13 @@ const QTrainTracker = () => {
                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            View Service History Log
+            30-Day Service Log
+          </a>
+          <a
+            href="/q-train-wrapped"
+            className="inline-flex items-center justify-center px-4 py-2 border border-black/20 text-sm font-black rounded-lg text-black bg-[#FCCC0A] hover:bg-yellow-300 transition-colors shadow-sm"
+          >
+            2026 Wrapped &rarr;
           </a>
         </div>
 

@@ -229,9 +229,17 @@ const QTrainHistory = () => {
         >
           <span aria-hidden="true">&larr;</span> Back to Live Station Board
         </a>
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          Rolling {stats.total}-snapshot window
-        </span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <a
+            href="/q-train-wrapped"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-[#FCCC0A] text-black hover:bg-yellow-300 transition-colors shadow-sm"
+          >
+            2026 Q Train Wrapped &rarr;
+          </a>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Rolling {stats.total}-snapshot window
+          </span>
+        </div>
       </div>
 
       {/* 1. KPI Summary Grid */}

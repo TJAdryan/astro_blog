@@ -1,0 +1,38 @@
+---
+import Layout from "../layouts/BaseLayout.astro";
+import QTrainWrapped from "../components/QTrainWrapped.jsx";
+
+export const prerender = true;
+
+const title = "2026 Q Train Wrapped";
+const pageTitle = "2026 Q Train Wrapped · Year in Review | NextValData";
+const description =
+  "An interactive 2026 year-in-review for the NYC Q train built from 313+ automated daily snapshots: worst wait of the year, best streak, day-of-week reliability, seasonal patterns, and a clickable 365-day calendar.";
+---
+
+<Layout title={pageTitle} description={description} mainClass="max-w-5xl">
+  <section class="py-4 sm:py-6">
+    <header class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-slate-900 text-[#FCCC0A] dark:bg-[#FCCC0A] dark:text-black">
+        <span>BMT Brighton Line</span>
+        <span aria-hidden="true">·</span>
+        <span>2026 Edition</span>
+      </div>
+      <h1 class="wrapped-page-title text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white m-0">
+        {title}
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed m-0">
+        A full-year breakdown of Q train reliability—every streak, drought, reroute, bottleneck station, and 81-minute platform wait logged across 2026.
+      </p>
+    </header>
+
+    <QTrainWrapped client:load />
+  </section>
+</Layout>
+
+<style>
+  :global(html.holiday-mode) .wrapped-page-title {
+    color: #1b4332;
+    text-shadow: 0 1px 0 rgba(212, 175, 55, 0.35);
+  }
+</style>

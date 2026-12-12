@@ -31,6 +31,6 @@ jobs:
       run: |
         git config --global user.name 'GitHub Action'
         git config --global user.email 'action@github.com'
-        git add src/data/train_log.json
+        git add src/data/train_log.json src/data/train_log_2026.json
         git commit -m "Update daily train log" || echo "No changes to commit"
         git push

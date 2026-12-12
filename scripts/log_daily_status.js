@@ -65,6 +65,31 @@ const logDailyStatus = async () => {
         }
 
         fs.writeFileSync(logPath, JSON.stringify(log, null, 2));
+
+        // Also append to the 2026 annual archive when the snapshot falls in 2026 (America/New_York)
+        const nyYear = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/New_York',
+            year: 'numeric',
+        }).format(new Date(logEntry.date));
+
+        if (nyYear === '2026') {
+            const archivePath = path.join(process.cwd(), 'src', 'data', 'train_log_2026.json');
+            let archive = [];
+            if (fs.existsSync(archivePath)) {
+                try {
+                    archive = JSON.parse(fs.readFileSync(archivePath, 'utf-8'));
+                    if (!Array.isArray(archive)) archive = [];
+                } catch {
+                    archive = [];
+                }
+            }
+            if (!archive.some((item) => item && item.date === logEntry.date)) {
+                archive.push(logEntry);
+                archive.sort((a, b) => new Date(a.date) - new Date(b.date));
+                fs.writeFileSync(archivePath, JSON.stringify(archive, null, 2) + '\n');
+            }
+        }
+
         console.log(`Successfully logged status: ${status}`);
 
     } catch (error) {
