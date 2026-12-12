@@ -2202,5 +2202,13 @@
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are taking 8 mins longer to travel between Ocean Pkwy and Coney Island - Stillwell Av."
     ]
+  },
+  {
+    "date": "2026-12-11T06:18:14.606Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between 57 St - 7 Av and Lexington Av/63 St (up to 23 mins, normally every 20 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between DeKalb Av and Sheepshead Bay (up to 25 mins, normally every 20 mins)."
+    ]
   }
 ]
