@@ -2210,5 +2210,12 @@
       "Northbound: 96 St-bound trains are having longer wait times between 57 St - 7 Av and Lexington Av/63 St (up to 23 mins, normally every 20 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between DeKalb Av and Sheepshead Bay (up to 25 mins, normally every 20 mins)."
     ]
+  },
+  {
+    "date": "2026-12-12T06:16:22.710Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at Coney Island - Stillwell Av (up to 22 mins, normally every 20 mins)."
+    ]
   }
 ]

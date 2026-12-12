@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-12T06:16:22.710Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at Coney Island - Stillwell Av (up to 22 mins, normally every 20 mins)."
+    ]
+  },
+  {
     "date": "2026-12-11T06:18:14.606Z",
     "status": "Delays",
     "details": [
@@ -208,13 +215,6 @@
     "status": "Service Change",
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are making local stops between 34 St - Herald Sq and Canal St."
-    ]
-  },
-  {
-    "date": "2026-11-06T19:47:45.315Z",
-    "status": "Delays",
-    "details": [
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and 7 Av (up to 11 mins, normally every 9 mins)."
     ]
   }
 ]
