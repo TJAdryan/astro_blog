@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-13T04:59:21.577Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are taking 7 mins longer to travel between 7 Av and 14 St - Union Sq.",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Avenue U and Brighton Beach (up to 27 mins, normally every 18 mins)."
+    ]
+  },
+  {
     "date": "2026-12-12T06:16:22.710Z",
     "status": "Delays",
     "details": [
@@ -205,13 +213,6 @@
   },
   {
     "date": "2026-11-08T18:11:46.922Z",
-    "status": "Service Change",
-    "details": [
-      "Southbound: Coney Island - Stillwell Av-bound trains are making local stops between 34 St - Herald Sq and Canal St."
-    ]
-  },
-  {
-    "date": "2026-11-07T17:56:39.370Z",
     "status": "Service Change",
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are making local stops between 34 St - Herald Sq and Canal St."
