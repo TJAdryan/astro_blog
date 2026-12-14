@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-14T04:03:54.397Z",
+    "status": "Delays",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are taking 5 mins longer to travel between Avenue U and Coney Island - Stillwell Av."
+    ]
+  },
+  {
     "date": "2026-12-13T04:59:21.577Z",
     "status": "Delays",
     "details": [
@@ -209,13 +216,6 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times between Kings Hwy and 14 St - Union Sq (up to 15 mins, normally every 10 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Coney Island - Stillwell Av (up to 15 mins, normally every 9 mins)."
-    ]
-  },
-  {
-    "date": "2026-11-08T18:11:46.922Z",
-    "status": "Service Change",
-    "details": [
-      "Southbound: Coney Island - Stillwell Av-bound trains are making local stops between 34 St - Herald Sq and Canal St."
     ]
   }
 ]

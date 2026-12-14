@@ -2225,5 +2225,12 @@
       "Northbound: 96 St-bound trains are taking 7 mins longer to travel between 7 Av and 14 St - Union Sq.",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Avenue U and Brighton Beach (up to 27 mins, normally every 18 mins)."
     ]
+  },
+  {
+    "date": "2026-12-14T04:03:54.397Z",
+    "status": "Delays",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are taking 5 mins longer to travel between Avenue U and Coney Island - Stillwell Av."
+    ]
   }
 ]
