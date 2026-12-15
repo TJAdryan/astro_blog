@@ -22,6 +22,8 @@ const stories = defineCollection({
       title: z.string(),
       description: z.string().optional(),
       pubDate: z.coerce.date(),
+      location: z.string().optional(),
+      era: z.string().optional(),
       heroImage: z.union([image(), z.string()]).optional(),
     }),
 });

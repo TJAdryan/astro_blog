@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 
@@ -9,31 +9,665 @@ const posts = (await getCollection("stories")).sort(
 
 const renderedPosts = await Promise.all(
 	posts.map(async (post) => {
-		const { Content } = await post.render();
+		const { Content } = await render(post);
 		return { post, Content };
 	})
 );
+
+const toRoman = (num: number): string => {
+	const pairs: [number, string][] = [
+		[100, "C"],
+		[90, "XC"],
+		[50, "L"],
+		[40, "XL"],
+		[10, "X"],
+		[9, "IX"],
+		[5, "V"],
+		[4, "IV"],
+		[1, "I"],
+	];
+	let remaining = num;
+	let out = "";
+	for (const [val, sym] of pairs) {
+		while (remaining >= val) {
+			out += sym;
+			remaining -= val;
+		}
+	}
+	return out || String(num);
+};
+
+const entryCountLabel =
+	renderedPosts.length === 1
+		? "1 vignette"
+		: `${renderedPosts.length} vignettes`;
 ---
 
-<BaseLayout title="Stories" description="My Stories" noindex={true}>
-	<section style="max-width: 800px; margin: 0 auto; padding: 2rem 1rem;">
-		<h1 style="font-size: 3rem; font-weight: 800; margin-bottom: 3rem; text-align: center; color: var(--accent);">Stories</h1>
-		<div style="display: flex; flex-direction: column; gap: 4rem;">
-			{
-				renderedPosts.map(({ post, Content }) => (
-					<article style="border-bottom: 1px solid #eaeaea; padding-bottom: 4rem;">
-						<h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; text-transform: capitalize;">
-							{post.data.title}
-						</h2>
-						<div style="margin-bottom: 2rem; font-size: 0.9rem; color: #666; font-style: italic;">
-							<FormattedDate date={post.data.pubDate} />
-						</div>
-						<div class="prose prose-lg" style="line-height: 1.8; font-size: 1.1rem; color: #333;">
-							<Content />
-						</div>
-					</article>
-				))
-			}
+<BaseLayout
+	title="Stories | NextValData"
+	description="Unlisted personal vignettes and quiet memories."
+	noindex={true}
+	mainClass="max-w-4xl"
+>
+	<!-- Editorial Serif Font for Chapbook Reading -->
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link
+		href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
+		rel="stylesheet"
+	/>
+
+	<div class="chapbook-shell" id="chapbook-root">
+		<div class="chapbook-folio">
+			<!-- Quiet Top Bar -->
+			<div class="chapbook-topbar">
+				<span class="chapbook-edition">
+					Unlisted Chapbook <span aria-hidden="true">·</span> {entryCountLabel}
+				</span>
+				<button
+					type="button"
+					id="chapbook-theme-toggle"
+					class="chapbook-tone-btn"
+					aria-label="Switch reading tone between Paper and Night"
+				>
+					<span class="tone-dot" aria-hidden="true"></span>
+					<span id="chapbook-tone-label">Night</span>
+				</button>
+			</div>
+
+			<!-- Title Page Header -->
+			<header class="chapbook-header">
+				<div class="chapbook-ornament" aria-hidden="true">❦</div>
+				<h1 class="chapbook-title">Stories</h1>
+				<p class="chapbook-epigraph">
+					Small memories from streets, rooms, and afternoons worth keeping on paper.
+				</p>
+
+				{renderedPosts.length > 1 && (
+					<nav class="chapbook-toc" aria-label="Contents">
+						<ol class="chapbook-toc-list">
+							{renderedPosts.map(({ post }, idx) => (
+								<li>
+									<a href={`#${post.slug}`} class="chapbook-toc-link">
+										<span class="toc-numeral">{toRoman(idx + 1)}.</span>
+										<span class="toc-title">{post.data.title}</span>
+										{post.data.location && (
+											<span class="toc-place">{post.data.location}</span>
+										)}
+									</a>
+								</li>
+							))}
+						</ol>
+					</nav>
+				)}
+			</header>
+
+			<!-- Vignettes -->
+			<div class="chapbook-entries">
+				{renderedPosts.map(({ post, Content }, idx) => {
+					const datelineParts = [post.data.location, post.data.era].filter(Boolean);
+					return (
+						<>
+							<article id={post.slug} class="chapbook-entry">
+								<div class="entry-header">
+									<div class="entry-kicker">
+										<span class="entry-numeral">{toRoman(idx + 1)}</span>
+										{datelineParts.length > 0 && (
+											<span class="entry-dateline">
+												{datelineParts.join(" · ")}
+											</span>
+										)}
+									</div>
+
+									<div class="entry-title-row">
+										<h2 class="entry-title">{post.data.title}</h2>
+										<button
+											type="button"
+											class="entry-anchor-btn"
+											data-copy-anchor={post.slug}
+											title="Copy direct link to this vignette"
+											aria-label={`Copy direct link to ${post.data.title}`}
+										>
+											<span class="anchor-glyph" aria-hidden="true">#</span>
+											<span class="anchor-feedback">Copied</span>
+										</button>
+									</div>
+
+									<div class="entry-date">
+										Recorded <FormattedDate date={post.data.pubDate} />
+									</div>
+								</div>
+
+								<div class="chapbook-prose">
+									<Content />
+								</div>
+							</article>
+
+							{idx < renderedPosts.length - 1 && (
+								<div class="chapbook-divider" aria-hidden="true">
+									<span>·</span>
+									<span class="divider-fleuron">❦</span>
+									<span>·</span>
+								</div>
+							)}
+						</>
+					);
+				})}
+			</div>
+
+			<!-- Colophon Footer -->
+			<footer class="chapbook-colophon">
+				<div class="colophon-rule" aria-hidden="true"></div>
+				<p class="colophon-note">
+					Unlisted &amp; unindexed. Kept off the main road for those who know where to knock.
+				</p>
+				<a href="/more-about-me/" class="colophon-return">
+					&larr; Back to More About Dominick
+				</a>
+			</footer>
 		</div>
-	</section>
+	</div>
+
+	<style>
+		.chapbook-shell {
+			/* Paper (Light) Palette */
+			--cb-surface: #fcfaf5;
+			--cb-surface-subtle: rgba(120, 96, 70, 0.045);
+			--cb-border: rgba(120, 96, 70, 0.18);
+			--cb-border-soft: rgba(120, 96, 70, 0.12);
+			--cb-ink: #2a2520;
+			--cb-ink-strong: #171411;
+			--cb-muted: #6e6357;
+			--cb-accent: #b8532a;
+			--cb-shadow: 0 18px 48px rgba(42, 37, 32, 0.08), 0 2px 6px rgba(42, 37, 32, 0.04);
+			--cb-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+			padding: 0.75rem 0 2.5rem;
+		}
+
+		/* Automatic Dark Mode (Tailwind .dark class or OS preference unless explicitly set to Paper) */
+		:global(html.dark) .chapbook-shell:not([data-tone="paper"]),
+		.chapbook-shell[data-tone="night"] {
+			--cb-surface: #171513;
+			--cb-surface-subtle: rgba(235, 223, 204, 0.05);
+			--cb-border: rgba(235, 223, 204, 0.14);
+			--cb-border-soft: rgba(235, 223, 204, 0.09);
+			--cb-ink: #e5dfd5;
+			--cb-ink-strong: #f6f1e8;
+			--cb-muted: #a69c8e;
+			--cb-accent: #e59365;
+			--cb-shadow: 0 22px 54px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+		}
+
+		@media (prefers-color-scheme: dark) {
+			.chapbook-shell:not([data-tone="paper"]) {
+				--cb-surface: #171513;
+				--cb-surface-subtle: rgba(235, 223, 204, 0.05);
+				--cb-border: rgba(235, 223, 204, 0.14);
+				--cb-border-soft: rgba(235, 223, 204, 0.09);
+				--cb-ink: #e5dfd5;
+				--cb-ink-strong: #f6f1e8;
+				--cb-muted: #a69c8e;
+				--cb-accent: #e59365;
+				--cb-shadow: 0 22px 54px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+			}
+		}
+
+		/* Holiday Mode Harmonious Pine & Gold Accent */
+		:global(html.holiday-mode) .chapbook-shell {
+			--cb-accent: #2e6f52;
+		}
+		:global(html.holiday-mode) .chapbook-shell[data-tone="night"] {
+			--cb-accent: #7cc4a0;
+		}
+
+		.chapbook-folio {
+			max-width: 740px;
+			margin: 0 auto;
+			background: var(--cb-surface);
+			color: var(--cb-ink);
+			border: 1px solid var(--cb-border);
+			border-radius: 18px;
+			box-shadow: var(--cb-shadow);
+			padding: clamp(1.75rem, 4.5vw, 4rem) clamp(1.35rem, 5vw, 4.25rem);
+			transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+		}
+
+		.chapbook-topbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			padding-bottom: 1.5rem;
+			margin-bottom: 2.25rem;
+			border-bottom: 1px solid var(--cb-border-soft);
+		}
+
+		.chapbook-edition {
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+			color: var(--cb-muted);
+		}
+
+		.chapbook-tone-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			padding: 0.32rem 0.75rem;
+			border-radius: 9999px;
+			border: 1px solid var(--cb-border);
+			background: var(--cb-surface-subtle);
+			color: var(--cb-ink);
+			font-size: 0.74rem;
+			font-weight: 700;
+			letter-spacing: 0.04em;
+			cursor: pointer;
+			transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+		}
+
+		.chapbook-tone-btn:hover {
+			border-color: var(--cb-accent);
+			transform: translateY(-1px);
+		}
+
+		.tone-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 9999px;
+			background: var(--cb-accent);
+		}
+
+		.chapbook-header {
+			text-align: center;
+			margin-bottom: 3.5rem;
+		}
+
+		.chapbook-ornament {
+			font-family: var(--cb-serif);
+			font-size: 1.5rem;
+			color: var(--cb-accent);
+			opacity: 0.85;
+			line-height: 1;
+			margin-bottom: 0.65rem;
+		}
+
+		.chapbook-title {
+			font-family: var(--cb-serif);
+			font-size: clamp(2.4rem, 5.5vw, 3.35rem);
+			font-weight: 500;
+			font-style: italic;
+			letter-spacing: -0.02em;
+			color: var(--cb-ink-strong);
+			margin: 0 0 0.75rem;
+			line-height: 1.1;
+		}
+
+		.chapbook-epigraph {
+			font-family: var(--cb-serif);
+			font-size: 1.08rem;
+			font-style: italic;
+			color: var(--cb-muted);
+			max-width: 44ch;
+			margin: 0 auto;
+			line-height: 1.6;
+		}
+
+		.chapbook-toc {
+			margin: 2rem auto 0;
+			max-width: 520px;
+			padding: 1rem 1.25rem;
+			border-top: 1px solid var(--cb-border-soft);
+			border-bottom: 1px solid var(--cb-border-soft);
+			background: var(--cb-surface-subtle);
+			border-radius: 10px;
+		}
+
+		.chapbook-toc-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+
+		.chapbook-toc-link {
+			display: flex;
+			align-items: baseline;
+			gap: 0.55rem;
+			text-decoration: none;
+			color: var(--cb-ink);
+			font-family: var(--cb-serif);
+			font-size: 1rem;
+			text-align: left;
+			transition: color 0.18s ease;
+		}
+
+		.chapbook-toc-link:hover {
+			color: var(--cb-accent);
+		}
+
+		.toc-numeral {
+			font-size: 0.82rem;
+			font-weight: 600;
+			color: var(--cb-accent);
+			min-width: 1.5rem;
+			flex-shrink: 0;
+		}
+
+		.toc-title {
+			text-transform: capitalize;
+			flex: 1;
+		}
+
+		.toc-place {
+			font-family: var(--cb-serif);
+			font-style: italic;
+			font-size: 0.85rem;
+			color: var(--cb-muted);
+			flex-shrink: 0;
+		}
+
+		.chapbook-entries {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.chapbook-entry {
+			scroll-margin-top: 2rem;
+		}
+
+		.entry-header {
+			margin-bottom: 1.75rem;
+		}
+
+		.entry-kicker {
+			display: flex;
+			align-items: center;
+			gap: 0.65rem;
+			margin-bottom: 0.55rem;
+			flex-wrap: wrap;
+		}
+
+		.entry-numeral {
+			font-family: var(--cb-serif);
+			font-size: 0.85rem;
+			font-weight: 600;
+			letter-spacing: 0.12em;
+			color: var(--cb-accent);
+		}
+
+		.entry-dateline {
+			font-size: 0.76rem;
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			color: var(--cb-muted);
+			padding-left: 0.65rem;
+			border-left: 1px solid var(--cb-border);
+		}
+
+		.entry-title-row {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0.75rem;
+		}
+
+		.entry-title {
+			font-family: var(--cb-serif);
+			font-size: clamp(1.65rem, 3.6vw, 2.15rem);
+			font-weight: 500;
+			line-height: 1.2;
+			letter-spacing: -0.015em;
+			text-transform: capitalize;
+			color: var(--cb-ink-strong);
+			margin: 0;
+		}
+
+		.entry-anchor-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			padding: 0.2rem 0.5rem;
+			border-radius: 6px;
+			border: 1px solid transparent;
+			background: transparent;
+			color: var(--cb-muted);
+			font-family: var(--cb-serif);
+			font-size: 0.9rem;
+			cursor: pointer;
+			opacity: 0.55;
+			flex-shrink: 0;
+			transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+		}
+
+		.chapbook-entry:hover .entry-anchor-btn,
+		.entry-anchor-btn:focus-visible,
+		.entry-anchor-btn.is-copied {
+			opacity: 1;
+			color: var(--cb-accent);
+			border-color: var(--cb-border);
+		}
+
+		.anchor-feedback {
+			display: none;
+			font-family: system-ui, -apple-system, sans-serif;
+			font-size: 0.7rem;
+			font-weight: 700;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+
+		.entry-anchor-btn.is-copied .anchor-feedback {
+			display: inline;
+		}
+
+		.entry-date {
+			margin-top: 0.45rem;
+			font-family: var(--cb-serif);
+			font-size: 0.92rem;
+			font-style: italic;
+			color: var(--cb-muted);
+		}
+
+		.chapbook-prose {
+			font-family: var(--cb-serif);
+			font-size: clamp(1.12rem, 2.1vw, 1.24rem);
+			line-height: 1.92;
+			color: var(--cb-ink);
+			max-width: 62ch;
+		}
+
+		.chapbook-prose :global(p) {
+			margin: 0 0 1.45rem;
+			text-wrap: pretty;
+		}
+
+		.chapbook-prose :global(p:last-child) {
+			margin-bottom: 0;
+		}
+
+		.chapbook-prose :global(p:first-of-type::first-letter) {
+			font-size: 3.1em;
+			line-height: 0.85;
+			float: left;
+			padding-right: 0.14em;
+			padding-top: 0.06em;
+			font-weight: 500;
+			color: var(--cb-accent);
+		}
+
+		.chapbook-prose :global(em) {
+			font-style: italic;
+		}
+
+		.chapbook-prose :global(blockquote) {
+			margin: 1.5rem 0;
+			padding: 0.25rem 0 0.25rem 1.25rem;
+			border-left: 2px solid var(--cb-accent);
+			color: var(--cb-muted);
+			font-style: italic;
+		}
+
+		.chapbook-divider {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 1.1rem;
+			margin: 3.5rem 0;
+			color: var(--cb-muted);
+			font-family: var(--cb-serif);
+			font-size: 1.1rem;
+			opacity: 0.85;
+		}
+
+		.divider-fleuron {
+			color: var(--cb-accent);
+			font-size: 1.25rem;
+		}
+
+		.chapbook-colophon {
+			margin-top: 4rem;
+			text-align: center;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.85rem;
+		}
+
+		.colophon-rule {
+			width: 56px;
+			height: 1px;
+			background: var(--cb-border);
+			margin-bottom: 0.35rem;
+		}
+
+		.colophon-note {
+			font-family: var(--cb-serif);
+			font-style: italic;
+			font-size: 0.94rem;
+			color: var(--cb-muted);
+			margin: 0;
+		}
+
+		.colophon-return {
+			font-size: 0.84rem;
+			font-weight: 700;
+			color: var(--cb-accent);
+			text-decoration: none;
+			transition: opacity 0.18s ease;
+		}
+
+		.colophon-return:hover {
+			text-decoration: underline;
+			opacity: 0.85;
+		}
+
+		@media (max-width: 640px) {
+			.chapbook-folio {
+				border-radius: 14px;
+			}
+			.toc-place {
+				display: none;
+			}
+		}
+	</style>
+
+	<script>
+		function initChapbookControls() {
+			const root = document.getElementById("chapbook-root");
+			const toggleBtn = document.getElementById("chapbook-theme-toggle");
+			const labelEl = document.getElementById("chapbook-tone-label");
+
+			const STORAGE_KEY = "chapbook-reading-tone";
+
+			const getEffectiveTone = (): "paper" | "night" => {
+				if (root?.dataset.tone === "night" || root?.dataset.tone === "paper") {
+					return root.dataset.tone;
+				}
+				const prefersDark =
+					document.documentElement.classList.contains("dark") ||
+					window.matchMedia("(prefers-color-scheme: dark)").matches;
+				return prefersDark ? "night" : "paper";
+			};
+
+			const applyTone = (tone: "paper" | "night") => {
+				if (!root) return;
+				root.dataset.tone = tone;
+				if (labelEl) {
+					labelEl.textContent = tone === "night" ? "Paper" : "Night";
+				}
+				if (toggleBtn) {
+					toggleBtn.setAttribute(
+						"aria-label",
+						tone === "night"
+							? "Switch chapbook to light Paper mode"
+							: "Switch chapbook to dark Night mode",
+					);
+				}
+			};
+
+			if (root && toggleBtn && !toggleBtn.dataset.bound) {
+				toggleBtn.dataset.bound = "true";
+
+				let saved: string | null = null;
+				try {
+					saved = localStorage.getItem(STORAGE_KEY);
+				} catch {
+					saved = null;
+				}
+
+				if (saved === "paper" || saved === "night") {
+					applyTone(saved);
+				} else {
+					const initial = getEffectiveTone();
+					if (labelEl) {
+						labelEl.textContent = initial === "night" ? "Paper" : "Night";
+					}
+				}
+
+				toggleBtn.addEventListener("click", () => {
+					const next: "paper" | "night" =
+						getEffectiveTone() === "night" ? "paper" : "night";
+					applyTone(next);
+					try {
+						localStorage.setItem(STORAGE_KEY, next);
+					} catch {
+						// Ignore storage errors
+					}
+				});
+			}
+
+			// Direct #slug anchor copy buttons
+			document
+				.querySelectorAll<HTMLButtonElement>("[data-copy-anchor]")
+				.forEach((btn) => {
+					if (btn.dataset.bound) return;
+					btn.dataset.bound = "true";
+					let timer: ReturnType<typeof setTimeout> | null = null;
+
+					btn.addEventListener("click", async () => {
+						const slug = btn.dataset.copyAnchor;
+						if (!slug) return;
+						const url = `${window.location.origin}${window.location.pathname}#${slug}`;
+						try {
+							await navigator.clipboard.writeText(url);
+							btn.classList.add("is-copied");
+							if (timer) clearTimeout(timer);
+							timer = setTimeout(() => {
+								btn.classList.remove("is-copied");
+							}, 1800);
+						} catch {
+							window.location.hash = slug;
+						}
+					});
+				});
+		}
+
+		initChapbookControls();
+		document.addEventListener("astro:page-load", initChapbookControls);
+	</script>
 </BaseLayout>
