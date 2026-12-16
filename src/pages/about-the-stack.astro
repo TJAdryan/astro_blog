@@ -1,139 +1,232 @@
 ---
-import Layout from "../layouts/BlogPost.astro";
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import StackArchitectureMap from "../components/StackArchitectureMap.jsx";
+import articlesData from "../data/articles.json";
+import articleQueueData from "../data/article_queue.json";
+import trainLog2026 from "../data/train_log_2026.json";
+import pkg from "../../package.json";
 
 export const prerender = true;
+
+const blogPosts = await getCollection("blog");
+const sortedTrain2026 = Array.isArray(trainLog2026)
+	? [...trainLog2026].sort((a, b) => new Date(a.date).valueOf() - new Date(b.date).valueOf())
+	: [];
+const latestTrain = sortedTrain2026[sortedTrain2026.length - 1];
+
+const latestTrainDate = latestTrain?.date
+	? new Intl.DateTimeFormat("en-US", {
+			timeZone: "America/New_York",
+			month: "short",
+			day: "numeric",
+			year: "numeric",
+		}).format(new Date(latestTrain.date))
+	: "Daily";
+
+const cleanVer = (raw?: string) => (raw ? raw.replace(/^[\^~]/, "") : "");
+
+const stackMetrics = {
+	blogCount: blogPosts.length,
+	readingListCount: Array.isArray(articlesData) ? articlesData.length : 0,
+	queuedArticlesCount: Array.isArray(articleQueueData) ? articleQueueData.length : 0,
+	trainSnapshots2026: sortedTrain2026.length,
+	latestTrainStatus: latestTrain?.status || "Logged",
+	latestTrainDate,
+	interactiveCount: 7,
+	apiRoutesCount: 5,
+	versions: {
+		astro: cleanVer(pkg.dependencies?.astro),
+		react: cleanVer(pkg.dependencies?.react),
+		tailwind: cleanVer(pkg.devDependencies?.tailwindcss),
+		netlify: cleanVer(pkg.dependencies?.["@astrojs/netlify"]),
+		clerk: cleanVer(pkg.dependencies?.["@clerk/astro"]),
+		googleapis: cleanVer(pkg.dependencies?.googleapis),
+		mermaid: cleanVer(pkg.dependencies?.mermaid),
+		posthog: cleanVer(pkg.dependencies?.["posthog-js"]),
+	},
+};
 ---
 
-<Layout
-	title="About the Stack"
-	description="The anatomy of complexity and the cloud-native supply chain behind this blog."
+<BaseLayout
+	title="About the Stack | NextValData"
+	description="The anatomy of complexity and the interactive cloud-native supply chain behind NextValData."
+	mainClass="max-w-5xl"
 >
-	<div class="content-section">
-		<h3>Milton's Pencil</h3>
-		<p>
-			Economists often use the pencil as the ultimate example of emergent
-			complexity. A simple yellow pencil is the byproduct of a vast global
-			network: timber from the Pacific Northwest, graphite from Sri Lanka,
-			the brass ferrule holding the eraser in place, the yellow lacquer
-			coating the wood, the pumice and rubber for the eraser, and the
-			massive logistics required to bring all these disparate industries
-			under one roof. No single person knows exactly how to make a pencil
-			from scratch; it is the result of thousands of people cooperating
-			across specialized fields.
-		</p>
-		<p>
-			Modern web engineering is no different. A single blog post may
-			appear simple, but it is the final output of a "cloud-native supply
-			chain" the words and design choices are mine, but the tools were
-			already here.
-		</p>
-	</div>
-
-	<div class="content-section">
-		<h3>The Blueprint</h3>
-		<p>
-			To align with my professional focus on building reliable data
-			transformations—and to keep the process efficient—I treat this blog
-			not as a template, but as a technical project.
-		</p>
-
-		<div class="stack-item">
-			<h4>
-				Framework: <a
-					href="https://astro.build"
-					target="_blank"
-					rel="noopener noreferrer">Astro.build</a
-				>
-			</h4>
-			<p>
-				Astro provides the high-performance static site generation (SSG)
-				needed to keep the front end fast and reliable while remaining
-				highly customizable.
+	<article class="stack-page py-4 sm:py-6">
+		<header class="stack-hero text-center max-w-3xl mx-auto mb-10 space-y-3">
+			<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-[#ff6b35]/10 text-[#ff6b35] border border-[#ff6b35]/25">
+				Systems Architecture · Cloud-Native Supply Chain
+			</span>
+			<h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white m-0">
+				About the Stack
+			</h1>
+			<p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 m-0 leading-relaxed">
+				The anatomy of complexity and the automated supply chain behind this blog.
 			</p>
-		</div>
+		</header>
 
-		<div class="stack-item">
-			<h4>
-				Backend: <a
-					href="https://developers.google.com/docs/api"
-					target="_blank"
-					rel="noopener noreferrer">Google Docs API</a
-				>
-			</h4>
+		<!-- Milton's Pencil Essay -->
+		<section class="content-section max-w-3xl mx-auto">
+			<h3>Milton's Pencil</h3>
 			<p>
-				Instead of a traditional database, I utilize the Google Docs API
-				as a lightweight, serverless CMS. This custom integration serves
-				as a data transformation pipeline for:
+				Economists often use the pencil as the ultimate example of emergent
+				complexity. A simple yellow pencil is the byproduct of a vast global
+				network: timber from the Pacific Northwest, graphite from Sri Lanka,
+				the brass ferrule holding the eraser in place, the yellow lacquer
+				coating the wood, the pumice and rubber for the eraser, and the
+				massive logistics required to bring all these disparate industries
+				under one roof. No single person knows exactly how to make a pencil
+				from scratch; it is the result of thousands of people cooperating
+				across specialized fields.
 			</p>
-			<ul>
-				<li>
-					<strong>Academic Tracker:</strong> An automated pull of weekly
-					research papers.
-				</li>
-				<li>
-					<strong>Progress Dashboard:</strong> A custom tracker to compare
-					weekly development goals.
-				</li>
-				<li>
-					<strong>Q-Train Log:</strong> A daily operational log tracking
-					the reliability of my commute.
-				</li>
-			</ul>
-		</div>
+			<p>
+				Modern web engineering is no different. A single blog post may
+				appear simple, but it is the final output of a "cloud-native supply
+				chain"—the words and design choices are mine, but the tools were
+				already here.
+			</p>
+		</section>
 
-		<div class="stack-item">
-			<h4>
-				Version Control: <a
-					href="https://github.com"
-					target="_blank"
-					rel="noopener noreferrer">GitHub</a
-				>
-			</h4>
-			<p>
-				The <code>astro_blog</code> repository serves as the source of truth,
-				managing all site logic and the majority of external technical links.
-			</p>
-		</div>
+		<!-- Interactive Architecture Map -->
+		<section class="content-section">
+			<div class="max-w-3xl mx-auto mb-5">
+				<h3>The Supply Chain Map</h3>
+				<p class="mb-0">
+					Click any node below to inspect how it fits into the architecture, view live build-time stats pulled from this repository, or filter by data flow to trace each pipeline end-to-end.
+				</p>
+			</div>
 
-		<div class="stack-item">
-			<h4>
-				Infrastructure: <a
-					href="https://www.netlify.com"
-					target="_blank"
-					rel="noopener noreferrer">Netlify</a
-				>
-			</h4>
+			<StackArchitectureMap client:load metrics={stackMetrics} />
+		</section>
+
+		<!-- Detailed Blueprint Breakdown -->
+		<section class="content-section max-w-3xl mx-auto">
+			<h3>The Blueprint</h3>
 			<p>
-				I use Netlify for hosting and CI/CD pipelines. It provides the
-				enterprise-grade deployment features required to maintain 100%
-				uptime for my personal archive.
+				To align with my professional focus on building reliable data
+				transformations—and to keep the process efficient—I treat this blog
+				not as a template, but as a technical project.
 			</p>
-		</div>
-	</div>
+
+			<div class="stack-item">
+				<h4>
+					Framework: <a
+						href="https://astro.build"
+						target="_blank"
+						rel="noopener noreferrer">Astro.build</a
+					>
+				</h4>
+				<p>
+					Astro provides the high-performance static site generation (SSG)
+					needed to keep content pages fast and reliable while letting React
+					islands and server-rendered API endpoints run right alongside them.
+				</p>
+			</div>
+
+			<div class="stack-item">
+				<h4>
+					Backend: <a
+						href="https://developers.google.com/docs/api"
+						target="_blank"
+						rel="noopener noreferrer">Google Docs API</a
+					> &amp; GitHub Actions
+				</h4>
+				<p>
+					Instead of managing a traditional database for a personal site, I
+					combine scheduled GitHub Actions pipelines with the Google Docs API
+					as a lightweight, serverless backend powering:
+				</p>
+				<ul>
+					<li>
+						<strong>Academic Reading Pipeline:</strong> An automated weekly
+						Monday pull refreshing the reading queue.
+					</li>
+					<li>
+						<strong>Progress Dashboard:</strong> A custom Clerk-gated tracker
+						backed by Google Docs to compare weekly development goals.
+					</li>
+					<li>
+						<strong>Q-Train Log &amp; 2026 Wrapped:</strong> A daily 8:00 AM ET
+						operational snapshot tracking Brighton Line reliability all year.
+					</li>
+				</ul>
+			</div>
+
+			<div class="stack-item">
+				<h4>
+					Version Control: <a
+						href="https://github.com"
+						target="_blank"
+						rel="noopener noreferrer">GitHub</a
+					>
+				</h4>
+				<p>
+					The <code>astro_blog</code> repository serves as the source of truth,
+					managing all site logic, automated JSON datasets, and every historical
+					snapshot in an auditable Git log.
+				</p>
+			</div>
+
+			<div class="stack-item">
+				<h4>
+					Infrastructure &amp; Identity: <a
+						href="https://www.netlify.com"
+						target="_blank"
+						rel="noopener noreferrer">Netlify</a
+					> + <a
+						href="https://clerk.com"
+						target="_blank"
+						rel="noopener noreferrer">Clerk</a
+					>
+				</h4>
+				<p>
+					Netlify handles CI/CD deployments, global CDN edge caching, security
+					headers, and serverless SSR functions, while Clerk middleware gates
+					internal routes and write APIs behind allowlist verification.
+				</p>
+			</div>
+		</section>
+	</article>
 
 	<style>
 		.content-section {
-			margin-bottom: 3rem;
+			margin-bottom: 3.25rem;
 		}
-		h3 {
-			font-size: 1.6rem;
+		.stack-page h3 {
+			font-size: 1.65rem;
+			font-weight: 800;
 			color: var(--accent, #ff6b35);
-			border-bottom: 2px solid rgba(255, 107, 53, 0.1);
+			border-bottom: 2px solid rgba(255, 107, 53, 0.14);
 			padding-bottom: 0.5rem;
-			margin-bottom: 1.5rem;
+			margin-bottom: 1.35rem;
+		}
+		.stack-page p {
+			line-height: 1.75;
 		}
 		.stack-item {
-			margin-bottom: 2rem;
+			margin-bottom: 1.5rem;
 			padding: 1.5rem;
-			background: #f8f9fa;
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
 			border-left: 4px solid var(--accent, #ff6b35);
-			border-radius: 0 8px 8px 0;
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+			border-radius: 0 12px 12px 0;
+			box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+		}
+		:global(html.dark) .stack-item {
+			background: rgba(15, 23, 42, 0.75);
+			border-color: #1e293b;
+			border-left-color: var(--accent, #ff6b35);
 		}
 		.stack-item h4 {
 			margin-top: 0;
+			margin-bottom: 0.6rem;
 			font-size: 1.2rem;
-			color: #333;
+			font-weight: 800;
+			color: #0f172a;
+		}
+		:global(html.dark) .stack-item h4 {
+			color: #f8fafc;
 		}
 		.stack-item h4 a {
 			color: var(--accent, #ff6b35);
@@ -142,14 +235,23 @@ export const prerender = true;
 		}
 		.stack-item h4 a:hover {
 			text-decoration: underline;
-			opacity: 0.8;
+			opacity: 0.85;
+		}
+		.stack-item p:last-child {
+			margin-bottom: 0;
 		}
 		.stack-item ul {
-			margin-top: 1rem;
-			line-height: 1.6;
+			margin-top: 0.85rem;
+			margin-bottom: 0;
+			padding-left: 1.25rem;
+			line-height: 1.7;
 		}
-		p {
-			line-height: 1.6;
+		:global(html.holiday-mode) .stack-page h3,
+		:global(html.holiday-mode) .stack-item h4 a {
+			color: #2e8b57;
+		}
+		:global(html.holiday-mode) .stack-item {
+			border-left-color: #2e8b57;
 		}
 	</style>
-</Layout>
+</BaseLayout>
