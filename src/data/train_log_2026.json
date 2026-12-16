@@ -2239,5 +2239,12 @@
     "details": [
       "<Q> trains are running via <N> between Canal St and DeKalb Av."
     ]
+  },
+  {
+    "date": "2026-12-16T21:29:21.160Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at 72 St (up to 13 mins, normally every 10 mins)."
+    ]
   }
 ]

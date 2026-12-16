@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-16T21:29:21.160Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at 72 St (up to 13 mins, normally every 10 mins)."
+    ]
+  },
+  {
     "date": "2026-12-16T06:13:45.459Z",
     "status": "Service Change",
     "details": [
@@ -208,13 +215,6 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times at 86 St (up to 12 mins, normally every 10 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 96 St and 7 Av (up to 13 mins, normally every 10 mins)."
-    ]
-  },
-  {
-    "date": "2026-11-11T19:56:58.830Z",
-    "status": "Service Change",
-    "details": [
-      "Northbound: Some 96 St-bound trains are skipping Avenue M, Avenue J, Avenue H, Cortelyou Rd, Beverley Rd, and Parkside Av."
     ]
   }
 ]
