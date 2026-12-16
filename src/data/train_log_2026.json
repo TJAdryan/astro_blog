@@ -2232,5 +2232,12 @@
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are taking 5 mins longer to travel between Avenue U and Coney Island - Stillwell Av."
     ]
+  },
+  {
+    "date": "2026-12-16T06:13:45.459Z",
+    "status": "Service Change",
+    "details": [
+      "<Q> trains are running via <N> between Canal St and DeKalb Av."
+    ]
   }
 ]

@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-16T06:13:45.459Z",
+    "status": "Service Change",
+    "details": [
+      "<Q> trains are running via <N> between Canal St and DeKalb Av."
+    ]
+  },
+  {
     "date": "2026-12-14T04:03:54.397Z",
     "status": "Delays",
     "details": [
@@ -208,14 +215,6 @@
     "status": "Service Change",
     "details": [
       "Northbound: Some 96 St-bound trains are skipping Avenue M, Avenue J, Avenue H, Cortelyou Rd, Beverley Rd, and Parkside Av."
-    ]
-  },
-  {
-    "date": "2026-11-10T20:07:54.673Z",
-    "status": "Delays",
-    "details": [
-      "Northbound: 96 St-bound trains are having longer wait times between Kings Hwy and 14 St - Union Sq (up to 15 mins, normally every 10 mins).",
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Coney Island - Stillwell Av (up to 15 mins, normally every 9 mins)."
     ]
   }
 ]
