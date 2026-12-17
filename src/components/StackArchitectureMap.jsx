@@ -86,18 +86,18 @@ const StackArchitectureMap = ({ metrics }) => {
       {
         id: 'actions',
         shortTitle: 'GitHub Actions',
-        subtitle: 'Daily & Weekly Crons',
+        subtitle: 'Scheduled Workflows',
         tier: 'pipeline',
         tierLabel: 'Automation ETL',
         icon: '⚙️',
         accent: '#0ea5e9',
         flows: ['all', 'transit', 'reading'],
         summary:
-          'Two scheduled Node 22 workflows run unattended: daily_log.yml captures Q train status every morning at 8:00 AM ET (updating both the 30-day rolling log and 2026 archive), while weekly_fetch.yml refreshes the Monday article queue.',
+          'Two scheduled workflows run unattended: a daily job captures Q train status each morning (updating both the 30-day rolling log and 2026 archive), while a weekly job refreshes the curated article queue.',
         pencilRole: 'The automated milling floor—scheduled ETL without paying for an always-on worker.',
         stats: [
-          { label: 'Daily Q Train Cron', value: '0 13 * * * (8 AM ET)' },
-          { label: 'Weekly Article Cron', value: '0 13 * * 1 (Mon)' },
+          { label: 'Q Train Job', value: 'Daily morning snapshot' },
+          { label: 'Article Job', value: 'Weekly queue refresh' },
           { label: '2026 Snapshots', value: `${metrics.trainSnapshots2026} logged` },
         ],
         links: [
@@ -115,7 +115,7 @@ const StackArchitectureMap = ({ metrics }) => {
         accent: '#6366f1',
         flows: ['all', 'transit', 'reading'],
         summary:
-          'The astro_blog repository holds every Markdown/MDX post, curated JSON dataset, and daily Q train archive. Automated commits push directly to main, preserving a complete auditable history.',
+          'The repository holds every Markdown/MDX post, curated JSON dataset, and daily Q train archive. Automated commits push directly to the default branch, preserving a complete auditable history.',
         pencilRole: 'The immutable ledger—every word, config, and historical transit snapshot versioned in Git.',
         stats: [
           { label: 'Published Posts', value: `${metrics.blogCount} articles` },
@@ -130,19 +130,19 @@ const StackArchitectureMap = ({ metrics }) => {
       {
         id: 'astro',
         shortTitle: 'Astro 5 Hybrid',
-        subtitle: `Astro ${metrics.versions.astro} · React ${metrics.versions.react}`,
+        subtitle: 'Astro 5 · React 18',
         tier: 'runtime',
         tierLabel: 'Build & Framework',
         icon: '🚀',
         accent: '#ff6b35',
         flows: ['all', 'transit', 'reading', 'auth'],
         summary:
-          'Configured in server output mode with selective static prerendering. Content pages ship zero-JS HTML at build time, while interactive tools hydrate isolated React 18 islands only where needed.',
+          'Configured in hybrid server output mode with selective static prerendering. Content pages ship zero-JS HTML at build time, while interactive tools hydrate isolated React islands only where needed.',
         pencilRole: 'The assembly line—turning Markdown, JSON, and React islands into fast HTML and serverless bundles.',
         stats: [
-          { label: 'Framework', value: `Astro ${metrics.versions.astro}` },
+          { label: 'Framework', value: 'Astro 5 (SSG + SSR)' },
           { label: 'Interactive Tools', value: `${metrics.interactiveCount} applets` },
-          { label: 'Styling', value: `Tailwind ${metrics.versions.tailwind}` },
+          { label: 'Styling', value: 'Tailwind CSS 3' },
         ],
         links: [
           { label: 'Interactive Gallery →', href: '/interactive' },
@@ -159,11 +159,11 @@ const StackArchitectureMap = ({ metrics }) => {
         accent: '#14b8a6',
         flows: ['all', 'transit', 'reading', 'auth'],
         summary:
-          'Netlify builds on every push to main, serves prerendered pages from global edge caches, executes SSR routes and API handlers as serverless functions, and enforces HSTS, CSP, and crawler headers.',
+          'Netlify builds automatically on deploy, serves prerendered pages from global edge caches, executes SSR routes and API handlers as serverless functions, and enforces HSTS, CSP, and crawler headers.',
         pencilRole: 'Global distribution—putting the finished pencil on every desk in milliseconds.',
         stats: [
-          { label: 'Adapter', value: `@astrojs/netlify ${metrics.versions.netlify}` },
-          { label: 'API Routes', value: `${metrics.apiRoutesCount} serverless endpoints` },
+          { label: 'Hosting', value: 'Netlify CDN + SSR' },
+          { label: 'Compute', value: 'Serverless functions' },
           { label: 'Security Headers', value: 'HSTS · CSP · X-Frame' },
         ],
         links: [
@@ -180,19 +180,19 @@ const StackArchitectureMap = ({ metrics }) => {
         accent: '#10b981',
         flows: ['all', 'auth'],
         summary:
-          'Astro middleware wraps every server request with Clerk session validation and email allowlist checks, gating internal dashboards and write APIs while injecting security headers on every response.',
+          'Server middleware wraps protected requests with Clerk session validation and email allowlist checks, gating private pages and write APIs while injecting security headers on every response.',
         pencilRole: 'Quality control & access gates—keeping admin workflows private while public pages stay open.',
         stats: [
-          { label: 'Auth SDK', value: `@clerk/astro ${metrics.versions.clerk}` },
-          { label: 'Protected Pages', value: '3 internal routes' },
-          { label: 'Protected APIs', value: '4 write endpoints' },
+          { label: 'Identity Provider', value: 'Clerk (Server-Side)' },
+          { label: 'Access Control', value: 'Private pages & APIs' },
+          { label: 'Authorization', value: 'Strict allowlist' },
         ],
         links: [],
       },
       {
         id: 'gdocs',
         shortTitle: 'Google Docs API',
-        subtitle: `googleapis ${metrics.versions.googleapis}`,
+        subtitle: 'Serverless CMS',
         tier: 'upstream',
         tierLabel: 'Serverless CMS',
         icon: '📄',
@@ -202,7 +202,7 @@ const StackArchitectureMap = ({ metrics }) => {
           'Instead of running a paid relational database for personal notes, server endpoints authenticate via Google service credentials to read and append structured entries directly in Google Docs.',
         pencilRole: 'Lightweight storage—using familiar documents as a zero-maintenance serverless backend.',
         stats: [
-          { label: 'SDK Version', value: `googleapis ${metrics.versions.googleapis}` },
+          { label: 'Integration', value: 'Google APIs (Server)' },
           { label: 'Role', value: 'Serverless Doc CMS' },
           { label: 'Workloads', value: 'Summaries & Trackers' },
         ],
@@ -221,8 +221,8 @@ const StackArchitectureMap = ({ metrics }) => {
           'Readers get fast static HTML by default, enhanced with on-demand React simulations (Boids, Game of Life, Housing Market, Q Train Tracker & Wrapped), client-side Mermaid diagrams, Holiday Mode, and PostHog analytics.',
         pencilRole: 'The finished pencil in your hand—simple on the surface, powered by everything behind it.',
         stats: [
-          { label: 'Analytics', value: `PostHog ${metrics.versions.posthog}` },
-          { label: 'Diagrams', value: `Mermaid ${metrics.versions.mermaid}` },
+          { label: 'Analytics', value: 'PostHog' },
+          { label: 'Diagrams', value: 'Mermaid' },
           { label: 'Latest Q Status', value: metrics.latestTrainStatus || 'Logged' },
         ],
         links: [

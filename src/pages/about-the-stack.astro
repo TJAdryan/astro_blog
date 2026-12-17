@@ -5,7 +5,6 @@ import StackArchitectureMap from "../components/StackArchitectureMap.jsx";
 import articlesData from "../data/articles.json";
 import articleQueueData from "../data/article_queue.json";
 import trainLog2026 from "../data/train_log_2026.json";
-import pkg from "../../package.json";
 
 export const prerender = true;
 
@@ -24,8 +23,6 @@ const latestTrainDate = latestTrain?.date
 		}).format(new Date(latestTrain.date))
 	: "Daily";
 
-const cleanVer = (raw?: string) => (raw ? raw.replace(/^[\^~]/, "") : "");
-
 const stackMetrics = {
 	blogCount: blogPosts.length,
 	readingListCount: Array.isArray(articlesData) ? articlesData.length : 0,
@@ -34,17 +31,6 @@ const stackMetrics = {
 	latestTrainStatus: latestTrain?.status || "Logged",
 	latestTrainDate,
 	interactiveCount: 7,
-	apiRoutesCount: 5,
-	versions: {
-		astro: cleanVer(pkg.dependencies?.astro),
-		react: cleanVer(pkg.dependencies?.react),
-		tailwind: cleanVer(pkg.devDependencies?.tailwindcss),
-		netlify: cleanVer(pkg.dependencies?.["@astrojs/netlify"]),
-		clerk: cleanVer(pkg.dependencies?.["@clerk/astro"]),
-		googleapis: cleanVer(pkg.dependencies?.googleapis),
-		mermaid: cleanVer(pkg.dependencies?.mermaid),
-		posthog: cleanVer(pkg.dependencies?.["posthog-js"]),
-	},
 };
 ---
 
