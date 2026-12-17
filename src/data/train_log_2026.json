@@ -2246,5 +2246,12 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times at 72 St (up to 13 mins, normally every 10 mins)."
     ]
+  },
+  {
+    "date": "2026-12-17T18:10:19.791Z",
+    "status": "Delays",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 14 St - Union Sq and 7 Av (up to 15 mins, normally every 9 mins)."
+    ]
   }
 ]

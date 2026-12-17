@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-17T18:10:19.791Z",
+    "status": "Delays",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 14 St - Union Sq and 7 Av (up to 15 mins, normally every 9 mins)."
+    ]
+  },
+  {
     "date": "2026-12-16T21:29:21.160Z",
     "status": "Delays",
     "details": [
@@ -207,14 +214,6 @@
     "status": "Service Change",
     "details": [
       "Southbound: Some Coney Island - Stillwell Av-bound trains are skipping Avenue H, Avenue J, and Avenue M."
-    ]
-  },
-  {
-    "date": "2026-11-12T20:34:52.804Z",
-    "status": "Delays",
-    "details": [
-      "Northbound: 96 St-bound trains are having longer wait times at 86 St (up to 12 mins, normally every 10 mins).",
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 96 St and 7 Av (up to 13 mins, normally every 10 mins)."
     ]
   }
 ]
