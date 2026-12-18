@@ -2253,5 +2253,12 @@
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between 14 St - Union Sq and 7 Av (up to 15 mins, normally every 9 mins)."
     ]
+  },
+  {
+    "date": "2026-12-18T17:58:30.860Z",
+    "status": "Service Change",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are skipping Parkside Av, Beverley Rd, Cortelyou Rd, Avenue H, Avenue J, and Avenue M."
+    ]
   }
 ]

@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-18T17:58:30.860Z",
+    "status": "Service Change",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are skipping Parkside Av, Beverley Rd, Cortelyou Rd, Avenue H, Avenue J, and Avenue M."
+    ]
+  },
+  {
     "date": "2026-12-17T18:10:19.791Z",
     "status": "Delays",
     "details": [
@@ -207,13 +214,6 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times between Newkirk Plaza and DeKalb Av (up to 17 mins, normally every 8 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times at Brighton Beach (up to 10 mins, normally every 8 mins)."
-    ]
-  },
-  {
-    "date": "2026-11-13T20:11:37.451Z",
-    "status": "Service Change",
-    "details": [
-      "Southbound: Some Coney Island - Stillwell Av-bound trains are skipping Avenue H, Avenue J, and Avenue M."
     ]
   }
 ]
