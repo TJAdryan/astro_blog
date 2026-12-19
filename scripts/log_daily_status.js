@@ -66,14 +66,15 @@ const logDailyStatus = async () => {
 
         fs.writeFileSync(logPath, JSON.stringify(log, null, 2));
 
-        // Also append to the 2026 annual archive when the snapshot falls in 2026 (America/New_York)
+        // Also append to the annual archive for the current America/New_York year (e.g. train_log_2026.json, train_log_2027.json)
         const nyYear = new Intl.DateTimeFormat('en-CA', {
             timeZone: 'America/New_York',
             year: 'numeric',
         }).format(new Date(logEntry.date));
 
-        if (nyYear === '2026') {
-            const archivePath = path.join(process.cwd(), 'src', 'data', 'train_log_2026.json');
+        if (/^\d{4}$/.test(nyYear)) {
+            const archiveFile = `train_log_${nyYear}.json`;
+            const archivePath = path.join(process.cwd(), 'src', 'data', archiveFile);
             let archive = [];
             if (fs.existsSync(archivePath)) {
                 try {
@@ -88,9 +89,10 @@ const logDailyStatus = async () => {
                 archive.sort((a, b) => new Date(a.date) - new Date(b.date));
                 fs.writeFileSync(archivePath, JSON.stringify(archive, null, 2) + '\n');
             }
+            console.log(`Successfully logged status: ${status} (archived to ${archiveFile})`);
+        } else {
+            console.log(`Successfully logged status: ${status}`);
         }
-
-        console.log(`Successfully logged status: ${status}`);
 
     } catch (error) {
         console.error('Error logging daily status:', error);
