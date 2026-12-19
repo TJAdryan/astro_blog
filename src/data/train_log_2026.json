@@ -2260,5 +2260,13 @@
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are skipping Parkside Av, Beverley Rd, Cortelyou Rd, Avenue H, Avenue J, and Avenue M."
     ]
+  },
+  {
+    "date": "2026-12-19T17:26:31.964Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between Cortelyou Rd and Beverley Rd (up to 12 mins, normally every 8 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Avenue M and Kings Hwy (up to 12 mins, normally every 8 mins)."
+    ]
   }
 ]

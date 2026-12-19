@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-19T17:26:31.964Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between Cortelyou Rd and Beverley Rd (up to 12 mins, normally every 8 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Avenue M and Kings Hwy (up to 12 mins, normally every 8 mins)."
+    ]
+  },
+  {
     "date": "2026-12-18T17:58:30.860Z",
     "status": "Service Change",
     "details": [
@@ -206,14 +214,6 @@
     "status": "Service Change",
     "details": [
       "Northbound: Some 96 St-bound trains are making local stops between Times Sq - 42 St and 57 St - 7 Av."
-    ]
-  },
-  {
-    "date": "2026-11-14T18:37:59.159Z",
-    "status": "Delays",
-    "details": [
-      "Northbound: 96 St-bound trains are having longer wait times between Newkirk Plaza and DeKalb Av (up to 17 mins, normally every 8 mins).",
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times at Brighton Beach (up to 10 mins, normally every 8 mins)."
     ]
   }
 ]
