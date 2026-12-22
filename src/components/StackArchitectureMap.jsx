@@ -129,8 +129,8 @@ const StackArchitectureMap = ({ metrics }) => {
       },
       {
         id: 'astro',
-        shortTitle: 'Astro 5 Hybrid',
-        subtitle: 'Astro 5 · React 18',
+        shortTitle: 'Astro 7 Hybrid',
+        subtitle: 'Astro 7 · React 18',
         tier: 'runtime',
         tierLabel: 'Build & Framework',
         icon: '🚀',
@@ -140,9 +140,9 @@ const StackArchitectureMap = ({ metrics }) => {
           'Configured in hybrid server output mode with selective static prerendering. Content pages ship zero-JS HTML at build time, while interactive tools hydrate isolated React islands only where needed.',
         pencilRole: 'The assembly line—turning Markdown, JSON, and React islands into fast HTML and serverless bundles.',
         stats: [
-          { label: 'Framework', value: 'Astro 5 (SSG + SSR)' },
+          { label: 'Framework', value: 'Astro 7 (SSG + SSR)' },
           { label: 'Interactive Tools', value: `${metrics.interactiveCount} applets` },
-          { label: 'Styling', value: 'Tailwind CSS 3' },
+          { label: 'Styling', value: 'Tailwind CSS 4' },
         ],
         links: [
           { label: 'Interactive Gallery →', href: '/interactive' },

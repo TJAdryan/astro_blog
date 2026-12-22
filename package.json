@@ -6,35 +6,28 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "build:css": "sass src/styles:dist/styles --no-source-map"
+    "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^0.15.5",
-    "@astrojs/mdx": "^4.3.4",
-    "@astrojs/netlify": "^6.6.3",
-    "@astrojs/react": "^4.3.0",
-    "@astrojs/rss": "^4.0.12",
-    "@astrojs/sitemap": "^3.5.0",
-    "@clerk/astro": "^2.16.4",
-    "@clerk/clerk-react": "^5.58.1",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/netlify": "^8.3.0",
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@clerk/astro": "^4.2.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "astro": "^5.13.2",
+    "astro": "^7.5.3",
     "googleapis": "^167.0.0",
-    "mermaid": "^11.9.0",
+    "mermaid": "^13.0.0",
     "posthog-js": "^1.268.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "sharp": "^0.34.2",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
     "unist-util-visit": "^5.0.0",
     "xml2js": "^0.6.2"
-  },
-  "devDependencies": {
-    "@astrojs/tailwind": "^6.0.2",
-    "autoprefixer": "^10.4.21",
-    "postcss": "^8.5.6",
-    "sass": "^1.79.0",
-    "tailwindcss": "^3.4.17"
   }
 }

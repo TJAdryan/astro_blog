@@ -88,7 +88,7 @@ const entryCountLabel =
 						<ol class="chapbook-toc-list">
 							{renderedPosts.map(({ post }, idx) => (
 								<li>
-									<a href={`#${post.slug}`} class="chapbook-toc-link">
+									<a href={`#${post.id}`} class="chapbook-toc-link">
 										<span class="toc-numeral">{toRoman(idx + 1)}.</span>
 										<span class="toc-title">{post.data.title}</span>
 										{post.data.location && (
@@ -108,7 +108,7 @@ const entryCountLabel =
 					const datelineParts = [post.data.location, post.data.era].filter(Boolean);
 					return (
 						<>
-							<article id={post.slug} class="chapbook-entry">
+							<article id={post.id} class="chapbook-entry">
 								<div class="entry-header">
 									<div class="entry-kicker">
 										<span class="entry-numeral">{toRoman(idx + 1)}</span>
@@ -124,7 +124,7 @@ const entryCountLabel =
 										<button
 											type="button"
 											class="entry-anchor-btn"
-											data-copy-anchor={post.slug}
+											data-copy-anchor={post.id}
 											title="Copy direct link to this vignette"
 											aria-label={`Copy direct link to ${post.data.title}`}
 										>

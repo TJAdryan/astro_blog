@@ -1,23 +1,36 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/astro/server";
+import { clerkMiddleware } from "@clerk/astro/server";
 import { authorizeApiRequest } from "./allowed_emails";
 
-const isProtectedApiRoute = createRouteMatcher([
+function normalizePathname(request) {
+    const raw = new URL(request.url).pathname;
+    const trimmed = raw.replace(/\/+$/, "").toLowerCase();
+    return trimmed || "/";
+}
+
+function createPrefixMatcher(prefixes) {
+    const normalized = prefixes.map((p) => p.replace(/\/+$/, "").toLowerCase());
+    return (request) => {
+        const pathname = normalizePathname(request);
+        return normalized.some(
+            (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+        );
+    };
+}
+
+const isProtectedApiRoute = createPrefixMatcher([
     "/api/add-article",
     "/api/archive-article",
     "/api/submit-summary",
     "/api/submit-tracker",
 ]);
 
-const isProtectedPageRoute = createRouteMatcher([
-    "/private(.*)",
-    "/dashboard(.*)",
-    "/tracker(.*)",
+const isProtectedPageRoute = createPrefixMatcher([
+    "/private",
+    "/dashboard",
+    "/tracker",
 ]);
 
-const isNoIndexRoute = createRouteMatcher([
-    "/stories",
-    "/stories/(.*)",
-]);
+const isNoIndexRoute = createPrefixMatcher(["/stories"]);
 
 const SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",

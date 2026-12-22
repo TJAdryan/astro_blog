@@ -1,4 +1,4 @@
-import { SignedIn, SignedOut, UserButton, SignInButton } from "@clerk/astro/react";
+import { Show, UserButton, SignInButton } from "@clerk/astro/react";
 
 export default function Dashboard({ queue, stats, userEmail }) {
     const { count, days, avgPerWeek } = stats;
@@ -6,7 +6,7 @@ export default function Dashboard({ queue, stats, userEmail }) {
     return (
         <div className="container max-w-4xl mx-auto p-6">
             <div className="hero-section text-center py-9 bg-gradient-to-br from-orange-50/5 to-transparent rounded-2xl mb-8">
-                <SignedIn>
+                <Show when="signed-in">
                     <h1 className="hero-title text-4xl md:text-5xl font-black mb-2 text-gray-900 leading-tight justify-center gap-x-3">
                         <span className="bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800">Article</span> <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-orange-300 inline-block">Review</span> <span className="bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800">Page</span>
                     </h1>
@@ -18,8 +18,8 @@ export default function Dashboard({ queue, stats, userEmail }) {
                             <UserButton />
                         </div>
                     </div>
-                </SignedIn>
-                <SignedOut>
+                </Show>
+                <Show when="signed-out">
                     <h1 className="hero-title text-4xl md:text-5xl font-black mb-2 text-gray-900 leading-tight justify-center gap-x-3">
                         <span className="bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-gray-700 to-gray-800">Access</span> <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-orange-300 inline-block">Denied</span>
                     </h1>
@@ -31,10 +31,10 @@ export default function Dashboard({ queue, stats, userEmail }) {
                             Sign In
                         </button>
                     </SignInButton>
-                </SignedOut>
+                </Show>
             </div>
 
-            <SignedIn>
+            <Show when="signed-in">
                 <div className="stats-container mb-12">
                     <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100 text-center">
                         <h2 className="text-2xl font-bold mb-2 text-gray-800">Welcome back to the Challenge!</h2>
@@ -179,7 +179,7 @@ export default function Dashboard({ queue, stats, userEmail }) {
                         )}
                     </div>
                 </div>
-            </SignedIn>
+            </Show>
         </div>
     );
 }

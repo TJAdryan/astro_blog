@@ -17,8 +17,7 @@ if (!isAuthorizedAdmin(userEmail)) {
 }
 
 import {
-  SignedIn,
-  SignedOut,
+  Show,
   UserButton,
   SignOutButton,
 } from "@clerk/astro/react";
@@ -53,7 +52,7 @@ try {
   <div
     class="min-h-[80vh] flex flex-col items-center justify-center p-4 bg-gradient-to-b from-white to-blue-50/30"
   >
-    <SignedIn client:load>
+    <Show when="signed-in" client:load>
       <div
         class="w-full max-w-5xl animate-in fade-in slide-in-from-bottom-8 duration-700"
       >
@@ -372,13 +371,13 @@ try {
           </a>
         </div>
       </div>
-    </SignedIn>
+    </Show>
 
-    <SignedOut client:load>
+    <Show when="signed-out" client:load>
       <script is:inline>
         // Redirect to login if not authenticated
         window.location.href = "/login";
       </script>
-    </SignedOut>
+    </Show>
   </div>
 </BaseLayout>

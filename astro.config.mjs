@@ -7,7 +7,7 @@ import { remarkMermaid } from './src/remark-mermaid.js';
 
 import clerk from '@clerk/astro';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 import netlify from '@astrojs/netlify';
 
 const EXCLUDED_SITEMAP_PATHS = new Set([
@@ -52,13 +52,13 @@ export default defineConfig({
             },
         }),
         react(),
-        tailwind(),
         clerk(),
     ],
     markdown: {
         remarkPlugins: [remarkMermaid],
     },
     vite: {
+        plugins: [tailwindcss()],
         resolve: {
             dedupe: ['react', 'react-dom'],
         },

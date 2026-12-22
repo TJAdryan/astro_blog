@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { SignedIn, SignedOut, UserButton, SignInButton } from "@clerk/astro/react";
+import { Show, UserButton, SignInButton } from "@clerk/astro/react";
 
 export default function TrackerDashboard({ history }) {
     // Calculate latest TCGA progress from history for the slider visual (optional, can keep or remove)
@@ -10,7 +10,7 @@ export default function TrackerDashboard({ history }) {
     return (
         <div className="container max-w-4xl mx-auto p-6">
             <div className="hero-section text-center py-12 bg-gradient-to-br from-teal-50 to-transparent rounded-3xl mb-8 border border-teal-100">
-                <SignedIn>
+                <Show when="signed-in">
                     <h1 className="text-4xl md:text-5xl font-black mb-3 text-gray-900 tracking-tight">
                         <span className="bg-clip-text text-transparent bg-gradient-to-r from-teal-900 to-teal-700">Output</span> <span className="text-teal-500">Tracker</span>
                     </h1>
@@ -20,18 +20,18 @@ export default function TrackerDashboard({ history }) {
                     <div className="mt-6 flex justify-center">
                         <UserButton />
                     </div>
-                </SignedIn>
-                <SignedOut>
+                </Show>
+                <Show when="signed-out">
                     <h1 className="text-3xl font-black mb-4">Tracker Access</h1>
                     <SignInButton mode="modal">
                         <button className="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                             Sign In
                         </button>
                     </SignInButton>
-                </SignedOut>
+                </Show>
             </div>
 
-            <SignedIn>
+            <Show when="signed-in">
                 <form action="/api/submit-tracker" method="POST" className="mb-12">
                     <div className="p-8 bg-white rounded-2xl shadow-xl shadow-teal-900/5 border border-gray-100">
                         <h2 className="text-2xl font-bold text-gray-800 mb-8 pb-4 border-b border-gray-100">Daily Log</h2>
@@ -96,7 +96,7 @@ export default function TrackerDashboard({ history }) {
                     </div>
                 </form>
 
-            </SignedIn>
+            </Show>
         </div>
     );
 }
