@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-22T19:44:58.707Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at 7 Av (up to 12 mins, normally every 10 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Ocean Pkwy (up to 14 mins, normally every 9 mins)."
+    ]
+  },
+  {
     "date": "2026-12-20T17:35:24.413Z",
     "status": "Good Service",
     "details": []
@@ -205,13 +213,6 @@
     "status": "Service Change",
     "details": [
       "Southbound: Some Coney Island - Stillwell Av-bound trains are making local stops between 57 St - 7 Av and Times Sq - 42 St."
-    ]
-  },
-  {
-    "date": "2026-11-16T22:40:18.274Z",
-    "status": "Service Change",
-    "details": [
-      "Northbound: Some 96 St-bound trains are skipping 72 St, and 86 St."
     ]
   }
 ]
