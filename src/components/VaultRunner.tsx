@@ -67,6 +67,20 @@ const TRANSLATIONS = {
     churchkhelaEatenLog: (turns: number) => `🍇 Sweet Churchkhela powerup! Gained +8 DEF Shield Armor for ${turns} turns! (+15 pts)`,
     shieldExpiredLog: '🍇 Churchkhela shield energy has worn off.',
     shield: 'Shield',
+    khinkaliTitle: 'Khinkali Feast',
+    khinkaliDesc: 'Steaming Georgian Power Dumplings',
+    khinkaliStats: '+8 ATK & Double-Shot Ranged (10 Turns)',
+    khinkaliExtra: 'Step here to feast for blazing power & double-shot volleys (+15 pts)',
+    khinkaliEatenLog: (turns: number) => `🥟 Khinkali Feast! Gained +8 ATK & Double-Shot for ${turns} turns! (+15 pts)`,
+    khinkaliExpiredLog: '🥟 Khinkali Feast boost has worn off.',
+    khinkaliDoubleShotLog: (dmg: number, crit: boolean) => crit ? `🥟🍷 DOUBLE-SHOT SUPRA CRIT! Second hit blasts enemy for ${dmg} DMG!` : `🥟 Khinkali Double-Shot hits again for ${dmg} DMG!`,
+    saperaviTitle: 'Qvevri Saperavi',
+    saperaviDesc: 'Bold Clay-Aged Supra Wine',
+    saperaviStats: '65% 2x Crit & Instant Bonus Turn | -2 DEF (8 Turns)',
+    saperaviExtra: 'Risk/reward Supra Boost: free turn & massive crits, -2 DEF (+20 pts)',
+    saperaviDrankLog: (turns: number) => `🍷 Gaumarjos! Qvevri Saperavi Supra Boost: Instant Bonus Turn + 65% 2x Crit (-2 DEF) for ${turns} turns! (+20 pts)`,
+    saperaviExpiredLog: '🍷 Qvevri Saperavi Supra Boost has worn off.',
+    supraCritLog: (dmg: number) => `🍷⚡ SUPRA CRIT! Devastating 2x critical strike for ${dmg} DMG!`,
     sopoProposesLog: "💍 Sopo drops to one knee and proposes to Dominick!",
     sopoVanquishLog: "😭 The love-struck enemies fall to their knees in despair as Sopo vanquishes them!",
     sopoProclamation: "Sopo is unmatched in Beauty or Battle!",
@@ -194,6 +208,20 @@ const TRANSLATIONS = {
     churchkhelaEatenLog: (turns: number) => `🍇 ჩურჩხელის ძალა! მიიღეთ +8 DEF დამცავი ჯავშანი ${turns} სვლით! (+15 ქულა)`,
     shieldExpiredLog: '🍇 ჩურჩხელის ფარის მოქმედება დასრულდა.',
     shield: 'ფარი',
+    khinkaliTitle: 'ხინკლის წვეულება',
+    khinkaliDesc: 'ცხელი ქართული ძალის ხინკალი',
+    khinkaliStats: '+8 ATK და ორმაგი სროლა (10 სვლა)',
+    khinkaliExtra: 'დაადექით შეტევის გასაძლიერებლად და ორმაგი სროლისთვის (+15 ქულა)',
+    khinkaliEatenLog: (turns: number) => `🥟 ხინკლის წვეულება! მიიღეთ +8 ATK და ორმაგი სროლა ${turns} სვლით! (+15 ქულა)`,
+    khinkaliExpiredLog: '🥟 ხინკლის წვეულების ძალა დასრულდა.',
+    khinkaliDoubleShotLog: (dmg: number, crit: boolean) => crit ? `🥟🍷 ორმაგი სუფრის კრიტი! მეორე დარტყმამ მიაყენა ${dmg} ზიანი!` : `🥟 ხინკლის ორმაგი სროლა! დამატებითი ${dmg} ზიანი!`,
+    saperaviTitle: 'ქვევრის საფერავი',
+    saperaviDesc: 'ქვევრში დაყენებული ძლიერი ღვინო',
+    saperaviStats: '65% 2x კრიტი და ბონუს სვლა | -2 DEF (8 სვლა)',
+    saperaviExtra: 'რისკი/ჯილდო სუფრის ძალა: უფასო სვლა და კრიტები, -2 DEF (+20 ქულა)',
+    saperaviDrankLog: (turns: number) => `🍷 გაუმარჯოს! ქვევრის საფერავი: ბონუს სვლა + 65% 2x კრიტი (-2 DEF) ${turns} სვლით! (+20 ქულა)`,
+    saperaviExpiredLog: '🍷 ქვევრის საფერავის სუფრის ძალა დასრულდა.',
+    supraCritLog: (dmg: number) => `🍷⚡ სუფრის კრიტი! გამანადგურებელი 2x დარტყმა ${dmg} ზიანით!`,
     sopoProposesLog: "💍 სოფო მუხლზე იჩოქებს და დომინიკს ხელს სთხოვს!",
     sopoVanquishLog: "😭 სიყვარულით დაზაფრული მტრები მუხლებზე ეცემიან სასოწარკვეთილებაში, როცა სოფო მათ ამარცხებს!",
     sopoProclamation: "სოფო შეუდარებელია სილამაზესა და ბრძოლაში!",
@@ -1108,6 +1136,8 @@ export default function VaultRunner() {
   const [goldValues, setGoldValues] = useState<Record<string, number>>({});
   const [hoveredCell, setHoveredCell] = useState<{ x: number; y: number } | null>(null);
   const [shieldTurns, setShieldTurns] = useState<number>(0);
+  const [khinkaliTurns, setKhinkaliTurns] = useState<number>(0);
+  const [saperaviTurns, setSaperaviTurns] = useState<number>(0);
   const [isSecretRoom, setIsSecretRoom] = useState<boolean>(false);
   const savedFloorStateRef = React.useRef<SavedFloorState | null>(null);
 
@@ -2030,6 +2060,98 @@ export default function VaultRunner() {
     }
   }, []);
 
+  // --- RETRO KHINKALI FEAST POWER-UP SOUND ---
+  const playKhinkaliSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      // Warm energetic rising brassy chord: D4 -> F#4 -> A4 -> D5
+      const notes = [293.66, 369.99, 440.0, 587.33];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, ctx.currentTime + idx * 0.055);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.055);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.055 + 0.24);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.055);
+        osc.stop(ctx.currentTime + idx * 0.055 + 0.24);
+      });
+    } catch (e) {
+      console.warn("Web Audio khinkali sound failed", e);
+    }
+  }, []);
+
+  // --- RETRO QVEVRI SAPERAVI SUPRA BOOST SOUND ---
+  const playSaperaviSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      // Wine glass clink + celebratory rising fanfare
+      const clinkOsc = ctx.createOscillator();
+      const clinkGain = ctx.createGain();
+      clinkOsc.type = 'sine';
+      clinkOsc.frequency.setValueAtTime(1760, ctx.currentTime);
+      clinkOsc.frequency.exponentialRampToValueAtTime(1568, ctx.currentTime + 0.14);
+      clinkGain.gain.setValueAtTime(0.15, ctx.currentTime);
+      clinkGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      clinkOsc.connect(clinkGain);
+      clinkGain.connect(ctx.destination);
+      clinkOsc.start(ctx.currentTime);
+      clinkOsc.stop(ctx.currentTime + 0.18);
+
+      const chord = [392.0, 493.88, 587.33, 783.99, 987.77]; // G4, B4, D5, G5, B5
+      chord.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + 0.08 + idx * 0.05);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + 0.08 + idx * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08 + idx * 0.05 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + 0.08 + idx * 0.05);
+        osc.stop(ctx.currentTime + 0.08 + idx * 0.05 + 0.28);
+      });
+    } catch (e) {
+      console.warn("Web Audio saperavi sound failed", e);
+    }
+  }, []);
+
+  // --- RETRO SUPRA CRIT HIT SOUND ---
+  const playCritSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const freqs = [659.25, 987.77, 1318.51];
+      freqs.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.03);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime + idx * 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.03 + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.03);
+        osc.stop(ctx.currentTime + idx * 0.03 + 0.14);
+      });
+    } catch (e) {
+      console.warn("Web Audio crit sound failed", e);
+    }
+  }, []);
+
   // --- RETRO ULTIMATE CHARGE PICKUP SOUND ---
   const playUltimatePickupSound = useCallback(() => {
     try {
@@ -2214,6 +2336,18 @@ export default function VaultRunner() {
     for (let i = 0; i < 2 && prizePositions.length > 0; i++) {
       const pos = prizePositions.pop()!;
       vaultGrid[pos.y][pos.x] = 'C';
+    }
+
+    // 2b. Khinkali Feast (2 feasts)
+    for (let i = 0; i < 2 && prizePositions.length > 0; i++) {
+      const pos = prizePositions.pop()!;
+      vaultGrid[pos.y][pos.x] = 'K';
+    }
+
+    // 2c. Qvevri Saperavi Supra Wine (1-2 bottles)
+    for (let i = 0; i < 2 && prizePositions.length > 0; i++) {
+      const pos = prizePositions.pop()!;
+      vaultGrid[pos.y][pos.x] = 'V';
     }
 
     // 3. Ultimate Power Charge Scrolls (2 charges)
@@ -2456,13 +2590,13 @@ export default function VaultRunner() {
       return;
     }
 
-    // Scan for all collectible item tiles (Gold, Borjomi, Churchkhela, Ultimate Scrolls) and exit portal
+    // Scan for all collectible item tiles (Gold, Borjomi, Churchkhela, Khinkali, Saperavi, Ultimate Scrolls) and exit portal
     const itemTiles: Position[] = [];
     let exitTile: Position | null = null;
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
         const cell = grid[y] ? grid[y][x] : '';
-        if (cell === 'G' || cell === 'B' || cell === 'C' || cell === 'U') {
+        if (cell === 'G' || cell === 'B' || cell === 'C' || cell === 'K' || cell === 'V' || cell === 'U') {
           itemTiles.push({ x, y });
         } else if (cell === 'S') {
           exitTile = { x, y };
@@ -2678,6 +2812,24 @@ export default function VaultRunner() {
         setGrid(workingGrid.map(row => [...row]));
         playShieldSound();
         setLog(prev => [t.churchkhelaEatenLog(15), ...prev]);
+      } else if (workingGrid[nextPos.y] && workingGrid[nextPos.y][nextPos.x] === 'K') {
+        workingGrid[nextPos.y][nextPos.x] = '.';
+        collectedCount++;
+        scoreGained += 15;
+        setKhinkaliTurns(prev => prev + 10);
+        setScore(prev => prev + 15);
+        setGrid(workingGrid.map(row => [...row]));
+        playKhinkaliSound();
+        setLog(prev => [t.khinkaliEatenLog(10), ...prev]);
+      } else if (workingGrid[nextPos.y] && workingGrid[nextPos.y][nextPos.x] === 'V') {
+        workingGrid[nextPos.y][nextPos.x] = '.';
+        collectedCount++;
+        scoreGained += 20;
+        setSaperaviTurns(prev => prev + 8);
+        setScore(prev => prev + 20);
+        setGrid(workingGrid.map(row => [...row]));
+        playSaperaviSound();
+        setLog(prev => [t.saperaviDrankLog(8), ...prev]);
       } else if (workingGrid[nextPos.y] && workingGrid[nextPos.y][nextPos.x] === 'U') {
         workingGrid[nextPos.y][nextPos.x] = '.';
         collectedCount++;
@@ -2696,7 +2848,7 @@ export default function VaultRunner() {
 
       stepIdx++;
     }, 70);
-  }, [gameState, isAnimating, isBebiaActive, isSopoActive, isAutoCollecting, isBossIntro, grid, playerPosition, enemies, goldValues, currentLevel, t, lang, playCoinSound, playBorjomiSound, playShieldSound, playUltimatePickupSound, playerStats.maxHp]);
+  }, [gameState, isAnimating, isBebiaActive, isSopoActive, isAutoCollecting, isBossIntro, grid, playerPosition, enemies, goldValues, currentLevel, t, lang, playCoinSound, playBorjomiSound, playShieldSound, playKhinkaliSound, playSaperaviSound, playUltimatePickupSound, playerStats.maxHp]);
 
   // --- BFS PATHFINDING VALIDATION ---
   const hasValidPath = useCallback((testGrid: string[][], startX: number, startY: number, targetX: number, targetY: number) => {
@@ -2956,6 +3108,48 @@ export default function VaultRunner() {
       }
     }
 
+    // Spawn Khinkali Feast (🥟)
+    const khinkaliCount = level >= 3 ? 2 : 1;
+    for (let i = 0; i < khinkaliCount; i++) {
+      let kx, ky;
+      let kAttempts = 0;
+      do {
+        kx = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
+        ky = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
+        kAttempts++;
+      } while (
+        (newGrid[ky][kx] !== '.' ||
+          (kx === 1 && ky === 1) ||
+          (kx === exitX && ky === exitY) ||
+          !hasValidPath(newGrid, 1, 1, kx, ky)) &&
+        kAttempts < 100
+      );
+      if (newGrid[ky][kx] === '.') {
+        newGrid[ky][kx] = 'K';
+      }
+    }
+
+    // Spawn Qvevri Saperavi (🍷)
+    const saperaviCount = level === TOTAL_LEVELS ? 2 : 1;
+    for (let i = 0; i < saperaviCount; i++) {
+      let vx, vy;
+      let vAttempts = 0;
+      do {
+        vx = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
+        vy = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
+        vAttempts++;
+      } while (
+        (newGrid[vy][vx] !== '.' ||
+          (vx === 1 && vy === 1) ||
+          (vx === exitX && vy === exitY) ||
+          !hasValidPath(newGrid, 1, 1, vx, vy)) &&
+        vAttempts < 100
+      );
+      if (newGrid[vy][vx] === '.') {
+        newGrid[vy][vx] = 'V';
+      }
+    }
+
     // Spawn Ultimate Power-Up Scroll / Ring (U) (Guaranteed 1-2 per floor, not covered by enemies)
     const ultimateCount = Math.random() < 0.5 ? 2 : 1;
     for (let i = 0; i < ultimateCount; i++) {
@@ -3011,6 +3205,8 @@ export default function VaultRunner() {
     setPlayerClass(selectedClass);
     setPlayerStats({ class: selectedClass, ...CLASS_PRESETS[selectedClass] });
     setShieldTurns(0);
+    setKhinkaliTurns(0);
+    setSaperaviTurns(0);
     setCurrentLevel(startingLevel);
     setGoldCollected(0);
     setMonstersKilled(0);
@@ -3020,12 +3216,43 @@ export default function VaultRunner() {
     generateLevel(startingLevel, selectedClass);
   };
 
+  // --- BUFF TURN DECAY HELPER ---
+  const tickBuffs = useCallback((skip?: { shield?: boolean; khinkali?: boolean; saperavi?: boolean }) => {
+    if (!skip?.shield && shieldTurns > 0) {
+      setShieldTurns(prev => {
+        if (prev === 1) {
+          setLog(l => [t.shieldExpiredLog, ...l]);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }
+    if (!skip?.khinkali && khinkaliTurns > 0) {
+      setKhinkaliTurns(prev => {
+        if (prev === 1) {
+          setLog(l => [t.khinkaliExpiredLog, ...l]);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }
+    if (!skip?.saperavi && saperaviTurns > 0) {
+      setSaperaviTurns(prev => {
+        if (prev === 1) {
+          setLog(l => [t.saperaviExpiredLog, ...l]);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }
+  }, [shieldTurns, khinkaliTurns, saperaviTurns, t]);
+
   // --- ENEMY AI TURN ---
   const processEnemyTurns = useCallback((pX: number, pY: number, currentEnemiesList: Enemy[]) => {
     let currentHp = playerStats.hp;
     const nextLogs: string[] = [];
     const currentT = TRANSLATIONS[lang];
-    const effectiveDef = playerStats.def + (shieldTurns > 0 ? 8 : 0);
+    const effectiveDef = Math.max(0, playerStats.def + (shieldTurns > 0 ? 8 : 0) - (saperaviTurns > 0 ? 2 : 0));
 
     const updatedEnemies = currentEnemiesList.map(enemy => {
       const dx = pX - enemy.x;
@@ -3115,16 +3342,25 @@ export default function VaultRunner() {
     if (nextLogs.length > 0) {
       setLog(prev => [...nextLogs, ...prev]);
     }
-  }, [playerStats.hp, playerStats.def, shieldTurns, grid, lang]);
+  }, [playerStats.hp, playerStats.def, shieldTurns, saperaviTurns, grid, lang]);
 
   // --- COMBAT RESOLUTION (Melee Collision) ---
   const resolveCombat = (index: number) => {
-    const updatedEnemies = [...enemies];
+    const updatedEnemies = enemies.map(e => ({ ...e }));
     const target = updatedEnemies[index];
 
-    const playerDamage = Math.max(1, playerStats.atk - Math.floor(Math.random() * 4));
+    const effectiveAtk = playerStats.class === 'Bebia' ? 999 : playerStats.atk + (khinkaliTurns > 0 ? 8 : 0);
+    let playerDamage = Math.max(1, effectiveAtk - Math.floor(Math.random() * 4));
+    const isSupraCrit = saperaviTurns > 0 && Math.random() < 0.65;
+    if (isSupraCrit) {
+      playerDamage *= 2;
+      playCritSound();
+    }
     target.hp -= playerDamage;
     let nextLog = [target.isBoss ? t.bossHitLog(playerDamage) : t.hitLog(playerDamage)];
+    if (isSupraCrit) {
+      nextLog.unshift(t.supraCritLog(playerDamage));
+    }
 
     if (target.hp <= 0) {
       if (target.isBoss) {
@@ -3187,7 +3423,7 @@ export default function VaultRunner() {
         }));
       }
     } else {
-      const effectiveDef = playerStats.def + (shieldTurns > 0 ? 8 : 0);
+      const effectiveDef = Math.max(0, playerStats.def + (shieldTurns > 0 ? 8 : 0) - (saperaviTurns > 0 ? 2 : 0));
       const enemyDamage = Math.max(1, target.atk - effectiveDef);
       const newHp = Math.max(0, playerStats.hp - enemyDamage);
       playerStats.hp = newHp;
@@ -3198,6 +3434,7 @@ export default function VaultRunner() {
       }
     }
 
+    tickBuffs();
     setEnemies(updatedEnemies);
     setPlayerStats({ ...playerStats });
     setLog(prev => [...nextLog, ...prev]);
@@ -3223,15 +3460,7 @@ export default function VaultRunner() {
 
     if (grid[newY] && grid[newY][newX] === 'W') {
       breakCrackedWall(newX, newY);
-      if (shieldTurns > 0) {
-        setShieldTurns(prev => {
-          if (prev === 1) {
-            setLog(l => [t.shieldExpiredLog, ...l]);
-            return 0;
-          }
-          return Math.max(0, prev - 1);
-        });
-      }
+      tickBuffs();
       processEnemyTurns(playerPosition.x, playerPosition.y, enemies);
       return;
     }
@@ -3243,6 +3472,9 @@ export default function VaultRunner() {
     }
 
     let nextGrid = grid;
+    let pickedUpShield = false;
+    let pickedUpKhinkali = false;
+    let grantBonusTurn = false;
     if (grid[newY] && grid[newY][newX] === 'G') {
       const gKey = `${newX},${newY}`;
       const gVal = goldValues[gKey] || (10 + currentLevel * 2);
@@ -3269,10 +3501,31 @@ export default function VaultRunner() {
       );
       setGrid(nextGrid);
     } else if (grid[newY] && grid[newY][newX] === 'C') {
+      pickedUpShield = true;
       setShieldTurns(prev => prev + 15);
       setScore(prev => prev + 15);
       setLog(prev => [t.churchkhelaEatenLog(15), ...prev]);
       playShieldSound();
+      nextGrid = grid.map((row, y) =>
+        row.map((cell, x) => (x === newX && y === newY ? '.' : cell))
+      );
+      setGrid(nextGrid);
+    } else if (grid[newY] && grid[newY][newX] === 'K') {
+      pickedUpKhinkali = true;
+      setKhinkaliTurns(prev => prev + 10);
+      setScore(prev => prev + 15);
+      setLog(prev => [t.khinkaliEatenLog(10), ...prev]);
+      playKhinkaliSound();
+      nextGrid = grid.map((row, y) =>
+        row.map((cell, x) => (x === newX && y === newY ? '.' : cell))
+      );
+      setGrid(nextGrid);
+    } else if (grid[newY] && grid[newY][newX] === 'V') {
+      grantBonusTurn = true;
+      setSaperaviTurns(prev => prev + 8);
+      setScore(prev => prev + 20);
+      setLog(prev => [t.saperaviDrankLog(8), ...prev]);
+      playSaperaviSound();
       nextGrid = grid.map((row, y) =>
         row.map((cell, x) => (x === newX && y === newY ? '.' : cell))
       );
@@ -3293,15 +3546,13 @@ export default function VaultRunner() {
       setGrid(nextGrid);
     }
 
-    if (shieldTurns > 0) {
-      setShieldTurns(prev => {
-        if (prev === 1) {
-          setLog(l => [t.shieldExpiredLog, ...l]);
-          return 0;
-        }
-        return Math.max(0, prev - 1);
-      });
+    if (grantBonusTurn) {
+      // Qvevri Saperavi grants an instant bonus turn — enemies don't move or attack!
+      setPlayerPosition({ x: newX, y: newY });
+      return;
     }
+
+    tickBuffs({ shield: pickedUpShield, khinkali: pickedUpKhinkali });
 
     if (nextGrid[newY] && nextGrid[newY][newX] === 'S') {
       if (isSecretRoom) {
@@ -3343,15 +3594,9 @@ export default function VaultRunner() {
     const path = getBresenhamPath(playerPosition.x, playerPosition.y, targetEnemy.x, targetEnemy.y);
     if (path.length === 0) return;
 
-    if (shieldTurns > 0) {
-      setShieldTurns(prev => {
-        if (prev === 1) {
-          setLog(l => [t.shieldExpiredLog, ...l]);
-          return 0;
-        }
-        return Math.max(0, prev - 1);
-      });
-    }
+    const isKhinkaliBoosted = khinkaliTurns > 0;
+    const isSaperaviBoosted = saperaviTurns > 0;
+    tickBuffs();
 
     setIsAnimating(true);
     playLaserSound();
@@ -3375,6 +3620,68 @@ export default function VaultRunner() {
       : '#ff1744';
 
     setProjectileColor(color);
+
+    const applyEnemyDefeatRewards = (defeated: Enemy, idx: number, list: Enemy[], logs: string[]) => {
+      if (defeated.isBoss) {
+        logs.unshift(t.bossDefeatedLog);
+        setScore(prev => prev + 100);
+
+        const adjacentDeltas = [
+          [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]
+        ];
+        const lootTiles: [number, number][] = [];
+        for (const [dx, dy] of adjacentDeltas) {
+          const lx = defeated.x + dx;
+          const ly = defeated.y + dy;
+          if (grid[ly] && grid[ly][lx] === '.') {
+            lootTiles.push([lx, ly]);
+            if (lootTiles.length >= 4) break;
+          }
+        }
+        if (lootTiles.length > 0) {
+          setGrid(prevGrid => prevGrid.map((row, y) =>
+            row.map((cell, x) => (lootTiles.some(([lx, ly]) => lx === x && ly === y) ? 'G' : cell))
+          ));
+          setGoldValues(prev => {
+            const added: Record<string, number> = {};
+            lootTiles.forEach(([lx, ly]) => {
+              added[`${lx},${ly}`] = Math.floor(Math.random() * 20) + 25;
+            });
+            return { ...prev, ...added };
+          });
+        }
+      } else {
+        logs.unshift(t.enemyDefeatedLog);
+        setScore(prev => prev + 20);
+      }
+
+      list.splice(idx, 1);
+      setMonstersKilled(prev => prev + 1);
+
+      // 15% chance for defeated monsters to drop an Ultimate Charge / Ring (U)
+      const dropsUltimate = !defeated.isBoss && Math.random() < 0.15;
+
+      if (dropsUltimate) {
+        setGrid(prevGrid => prevGrid.map((row, y) =>
+          row.map((cell, x) => (x === defeated.x && y === defeated.y ? 'U' : cell))
+        ));
+        logs.unshift(
+          lang === 'en'
+            ? (playerStats.class === 'Fighter' ? '💍 The enemy dropped a Proposal Ring!' : '⚡ The enemy dropped an Ultimate Charge!')
+            : (playerStats.class === 'Fighter' ? '💍 მტერმა ნიშნობის ბეჭედი დააგდო!' : '⚡ მტერმა ულტიმატუმის დამუხტვა დააგდო!')
+        );
+      } else if (playerStats.class === 'Bebia' && !defeated.isBoss) {
+        // Bebia turns monsters to gold!
+        setGrid(prevGrid => prevGrid.map((row, y) =>
+          row.map((cell, x) => (x === defeated.x && y === defeated.y ? 'G' : cell))
+        ));
+        setGoldValues(prev => ({
+          ...prev,
+          [`${defeated.x},${defeated.y}`]: Math.floor(Math.random() * 16) + (10 + currentLevel * 2)
+        }));
+      }
+    };
+
     let step = 0;
     const animate = () => {
       if (step < path.length) {
@@ -3388,7 +3695,7 @@ export default function VaultRunner() {
         setTimeout(() => {
           setExplosionPositions([]);
 
-          const latestEnemiesList = [...enemies];
+          const latestEnemiesList = enemies.map(e => ({ ...e }));
           const currEnemyIndex = latestEnemiesList.findIndex(e => e.id === targetEnemy.id);
           if (currEnemyIndex !== -1) {
             const target = latestEnemiesList[currEnemyIndex];
@@ -3402,70 +3709,76 @@ export default function VaultRunner() {
               : playerStats.class === 'Sandro'
               ? 0.85
               : 1.0;
-            const baseDamage = playerStats.class === 'Bebia' ? 999 : playerStats.atk;
-            const playerDamage = Math.max(1, Math.floor(baseDamage * damageModifier) - Math.floor(Math.random() * 4));
+            const baseDamage = playerStats.class === 'Bebia' ? 999 : playerStats.atk + (isKhinkaliBoosted ? 8 : 0);
+            let playerDamage = Math.max(1, Math.floor(baseDamage * damageModifier) - Math.floor(Math.random() * 4));
+            const isCrit1 = isSaperaviBoosted && Math.random() < 0.65;
+            if (isCrit1) {
+              playerDamage *= 2;
+              playCritSound();
+            }
             target.hp -= playerDamage;
             const currentWeaponName = getWeaponName(playerStats.class, lang);
             let nextLog = [t.fireWeaponLog(currentWeaponName, playerDamage)];
+            if (isCrit1) {
+              nextLog.unshift(t.supraCritLog(playerDamage));
+            }
 
-            if (target.hp <= 0) {
-              if (target.isBoss) {
-                nextLog.unshift(t.bossDefeatedLog);
-                setScore(prev => prev + 100);
+            const firstTargetSurvived = target.hp > 0;
+            if (!firstTargetSurvived) {
+              applyEnemyDefeatRewards(target, currEnemyIndex, latestEnemiesList, nextLog);
+            }
 
-                const adjacentDeltas = [
-                  [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]
-                ];
-                const lootTiles: [number, number][] = [];
-                for (const [dx, dy] of adjacentDeltas) {
-                  const lx = target.x + dx;
-                  const ly = target.y + dy;
-                  if (grid[ly] && grid[ly][lx] === '.') {
-                    lootTiles.push([lx, ly]);
-                    if (lootTiles.length >= 4) break;
+            // Khinkali Feast Double-Shot: fire a rapid 2nd shot at same target (if alive) or nearest visible enemy!
+            if (isKhinkaliBoosted && latestEnemiesList.length > 0) {
+              let secondIdx = firstTargetSurvived
+                ? latestEnemiesList.findIndex(e => e.id === targetEnemy.id)
+                : -1;
+
+              if (secondIdx === -1) {
+                let minDist = Infinity;
+                latestEnemiesList.forEach((e, idx) => {
+                  if (hasLineOfSight(playerPosition.x, playerPosition.y, e.x, e.y, grid)) {
+                    const dist = Math.hypot(e.x - playerPosition.x, e.y - playerPosition.y);
+                    if (dist < minDist) {
+                      minDist = dist;
+                      secondIdx = idx;
+                    }
                   }
-                }
-                if (lootTiles.length > 0) {
-                  setGrid(prevGrid => prevGrid.map((row, y) =>
-                    row.map((cell, x) => (lootTiles.some(([lx, ly]) => lx === x && ly === y) ? 'G' : cell))
-                  ));
-                  setGoldValues(prev => {
-                    const added: Record<string, number> = {};
-                    lootTiles.forEach(([lx, ly]) => {
-                      added[`${lx},${ly}`] = Math.floor(Math.random() * 20) + 25;
-                    });
-                    return { ...prev, ...added };
-                  });
-                }
-              } else {
-                nextLog.unshift(t.enemyDefeatedLog);
-                setScore(prev => prev + 20);
+                });
               }
 
-              latestEnemiesList.splice(currEnemyIndex, 1);
-              setMonstersKilled(prev => prev + 1);
+              if (secondIdx !== -1) {
+                const secondTarget = latestEnemiesList[secondIdx];
+                setEnemies([...latestEnemiesList]);
+                setLog(prev => [...nextLog, ...prev]);
 
-              // 15% chance for defeated monsters to drop an Ultimate Charge / Ring (U)
-              const dropsUltimate = !target.isBoss && Math.random() < 0.15;
+                setTimeout(() => {
+                  playLaserSound();
+                  setExplosionPositions([{ x: secondTarget.x, y: secondTarget.y }]);
 
-              if (dropsUltimate) {
-                setGrid(prevGrid => prevGrid.map((row, y) =>
-                  row.map((cell, x) => (x === target.x && y === target.y ? 'U' : cell))
-                ));
-                nextLog.unshift(
-                  lang === 'en'
-                    ? (playerStats.class === 'Fighter' ? '💍 The enemy dropped a Proposal Ring!' : '⚡ The enemy dropped an Ultimate Charge!')
-                    : (playerStats.class === 'Fighter' ? '💍 მტერმა ნიშნობის ბეჭედი დააგდო!' : '⚡ მტერმა ულტიმატუმის დამუხტვა დააგდო!')
-                );
-              } else if (playerStats.class === 'Bebia' && !target.isBoss) {
-                // Bebia turns monsters to gold!
-                setGrid(prevGrid => prevGrid.map((row, y) =>
-                  row.map((cell, x) => (x === target.x && y === target.y ? 'G' : cell))
-                ));
-                setGoldValues(prev => ({
-                  ...prev,
-                  [`${target.x},${target.y}`]: Math.floor(Math.random() * 16) + (10 + currentLevel * 2)
-                }));
+                  setTimeout(() => {
+                    setExplosionPositions([]);
+                    let secondDmg = Math.max(1, Math.floor(baseDamage * damageModifier * 0.85) - Math.floor(Math.random() * 3));
+                    const isCrit2 = isSaperaviBoosted && Math.random() < 0.65;
+                    if (isCrit2) {
+                      secondDmg *= 2;
+                      playCritSound();
+                    }
+                    secondTarget.hp -= secondDmg;
+                    const secondLogs = [t.khinkaliDoubleShotLog(secondDmg, isCrit2)];
+
+                    if (secondTarget.hp <= 0) {
+                      applyEnemyDefeatRewards(secondTarget, secondIdx, latestEnemiesList, secondLogs);
+                    }
+
+                    setEnemies([...latestEnemiesList]);
+                    setLog(prev => [...secondLogs, ...prev]);
+                    processEnemyTurns(playerPosition.x, playerPosition.y, latestEnemiesList);
+                    setIsAnimating(false);
+                    setProjectileColor('');
+                  }, 140);
+                }, 90);
+                return;
               }
             }
 
@@ -3480,7 +3793,7 @@ export default function VaultRunner() {
       }
     };
     animate();
-  }, [gameState, playerStats.class, playerStats.atk, playerPosition, grid, enemies, hasLineOfSight, getBresenhamPath, processEnemyTurns, lang, isAnimating, isBossIntro, playLaserSound, playBebiaVoice, currentLevel, shieldTurns, t]);
+  }, [gameState, playerStats.class, playerStats.atk, playerPosition, grid, enemies, hasLineOfSight, getBresenhamPath, processEnemyTurns, lang, isAnimating, isBebiaActive, isBossIntro, playLaserSound, playBebiaVoice, playCritSound, currentLevel, khinkaliTurns, saperaviTurns, tickBuffs, t]);
 
   // --- RANGED ATTACK ON CRACKED SECRET WALL ---
   const handleRangedWallAttack = useCallback((targetX: number, targetY: number) => {
@@ -3494,15 +3807,7 @@ export default function VaultRunner() {
     const path = getBresenhamPath(playerPosition.x, playerPosition.y, targetX, targetY);
     if (path.length === 0) return;
 
-    if (shieldTurns > 0) {
-      setShieldTurns(prev => {
-        if (prev === 1) {
-          setLog(l => [t.shieldExpiredLog, ...l]);
-          return 0;
-        }
-        return Math.max(0, prev - 1);
-      });
-    }
+    tickBuffs();
 
     setIsAnimating(true);
     playLaserSound();
@@ -3541,7 +3846,7 @@ export default function VaultRunner() {
       }
     };
     animate();
-  }, [gameState, isAnimating, isBebiaActive, isBossIntro, playerPosition.x, playerPosition.y, grid, hasLineOfSight, t.losBlockedLog, t.shieldExpiredLog, getBresenhamPath, shieldTurns, playLaserSound, playerStats.class, playBebiaVoice, breakCrackedWall, processEnemyTurns, enemies]);
+  }, [gameState, isAnimating, isBebiaActive, isBossIntro, playerPosition.x, playerPosition.y, grid, hasLineOfSight, t.losBlockedLog, getBresenhamPath, tickBuffs, playLaserSound, playerStats.class, playBebiaVoice, breakCrackedWall, processEnemyTurns, enemies]);
 
   // --- AUTO TARGET NEAREST ---
   const fireAtNearest = useCallback(() => {
@@ -3695,23 +4000,28 @@ export default function VaultRunner() {
     if (x === playerPosition.x && y === playerPosition.y) {
       const pName = getClassName(playerStats.class, lang);
       const wName = getWeaponName(playerStats.class, lang);
-      const shieldStrEn = shieldTurns > 0 ? ` (+8 Shield [${shieldTurns} turns])` : '';
-      const shieldStrKa = shieldTurns > 0 ? ` (+8 ფარი [${shieldTurns} სვლა])` : '';
+      const atkBuffEn = khinkaliTurns > 0 ? ` (+8 🥟 [${khinkaliTurns}t])` : '';
+      const atkBuffKa = khinkaliTurns > 0 ? ` (+8 🥟 [${khinkaliTurns}სვ])` : '';
+      const defBuffEn = `${shieldTurns > 0 ? ` (+8 🍇 [${shieldTurns}t])` : ''}${saperaviTurns > 0 ? ` (-2 🍷 [${saperaviTurns}t])` : ''}`;
+      const defBuffKa = `${shieldTurns > 0 ? ` (+8 🍇 [${shieldTurns}სვ])` : ''}${saperaviTurns > 0 ? ` (-2 🍷 [${saperaviTurns}სვ])` : ''}`;
+      const supraNoteEn = saperaviTurns > 0 ? ` | 🍷 65% 2x Crit` : '';
+      const supraNoteKa = saperaviTurns > 0 ? ` | 🍷 65% 2x კრიტი` : '';
+      const accentColor = saperaviTurns > 0 ? '#ff4081' : (khinkaliTurns > 0 ? '#ff9100' : (shieldTurns > 0 ? '#e040fb' : '#00e5ff'));
       if (lang === 'en') {
         return {
           title: `${getClassEmoji(playerStats.class)} ${pName}`,
           subtitle: `Player Character`,
-          stats: `HP: ${playerStats.hp}/${playerStats.maxHp} | ATK: ${playerStats.atk} | DEF: ${playerStats.def}${shieldStrEn}`,
-          extra: `Weapon: ${wName}`,
-          accent: shieldTurns > 0 ? '#e040fb' : '#00e5ff'
+          stats: `HP: ${playerStats.hp}/${playerStats.maxHp} | ATK: ${playerStats.atk}${atkBuffEn} | DEF: ${playerStats.def}${defBuffEn}`,
+          extra: `Weapon: ${wName}${khinkaliTurns > 0 ? ' (Double-Shot)' : ''}${supraNoteEn}`,
+          accent: accentColor
         };
       } else {
         return {
           title: `${getClassEmoji(playerStats.class)} ${pName}`,
           subtitle: `მოთამაშე`,
-          stats: `სიცოცხლე: ${playerStats.hp}/${playerStats.maxHp} | შეტევა: ${playerStats.atk} | დაცვა: ${playerStats.def}${shieldStrKa}`,
-          extra: `იარაღი: ${wName}`,
-          accent: shieldTurns > 0 ? '#e040fb' : '#00e5ff'
+          stats: `სიცოცხლე: ${playerStats.hp}/${playerStats.maxHp} | შეტევა: ${playerStats.atk}${atkBuffKa} | დაცვა: ${playerStats.def}${defBuffKa}`,
+          extra: `იარაღი: ${wName}${khinkaliTurns > 0 ? ' (ორმაგი სროლა)' : ''}${supraNoteKa}`,
+          accent: accentColor
         };
       }
     }
@@ -3791,6 +4101,26 @@ export default function VaultRunner() {
           accent: '#e040fb'
         };
       }
+    }
+
+    if (cell === 'K') {
+      return {
+        title: `🥟 ${t.khinkaliTitle}`,
+        subtitle: t.khinkaliDesc,
+        stats: t.khinkaliStats,
+        extra: t.khinkaliExtra,
+        accent: '#ff9100'
+      };
+    }
+
+    if (cell === 'V') {
+      return {
+        title: `🍷 ${t.saperaviTitle}`,
+        subtitle: t.saperaviDesc,
+        stats: t.saperaviStats,
+        extra: t.saperaviExtra,
+        accent: '#ff4081'
+      };
     }
 
     if (cell === 'U') {
@@ -3933,7 +4263,7 @@ export default function VaultRunner() {
     }
 
     return null;
-  }, [playerPosition, playerStats, lang, shieldTurns, enemies, currentLevel, dominickPosition, grid, t, goldValues, isSecretRoom]);
+  }, [playerPosition, playerStats, lang, shieldTurns, khinkaliTurns, saperaviTurns, enemies, currentLevel, dominickPosition, grid, t, goldValues, isSecretRoom]);
 
   // Keyboard navigation mappings
   useEffect(() => {
@@ -4837,6 +5167,16 @@ export default function VaultRunner() {
               🍇 {lang === 'en' ? 'Shield' : 'ფარი'}: {shieldTurns} (+8 {t.def})
             </span>
           )}
+          {khinkaliTurns > 0 && (
+            <span style={{ backgroundColor: 'rgba(255, 145, 0, 0.2)', border: '1px solid #ff9100', borderRadius: '4px', padding: '1px 5px', color: '#ff9100', fontWeight: 'bold' }}>
+              🥟 {lang === 'en' ? 'Feast' : 'ხინკალი'}: {khinkaliTurns} (+8 {t.atk} / 2x)
+            </span>
+          )}
+          {saperaviTurns > 0 && (
+            <span style={{ backgroundColor: 'rgba(255, 64, 129, 0.2)', border: '1px solid #ff4081', borderRadius: '4px', padding: '1px 5px', color: '#ff4081', fontWeight: 'bold' }}>
+              🍷 {lang === 'en' ? 'Supra' : 'სუფრა'}: {saperaviTurns} (65% Crit)
+            </span>
+          )}
           <span>
             {t.score}: <strong style={{ color: '#ffd700' }}>{score}</strong>
             {highScores.allTimeHighScore > 0 && (
@@ -4888,10 +5228,21 @@ export default function VaultRunner() {
           {t.hp}: <strong>{playerStats.hp} / {playerStats.maxHp}</strong>
         </p>
         <p style={{ margin: '2px 0', fontSize: '13px' }}>
-          {t.atk}: <strong>{playerStats.atk}</strong> | {t.def}: <strong>{playerStats.def}</strong>
+          {t.atk}: <strong>{playerStats.atk}</strong>
+          {khinkaliTurns > 0 && (
+            <span style={{ marginLeft: '4px', color: '#ff9100', fontWeight: 'bold' }}>
+              (+8 🥟)
+            </span>
+          )}{' '}
+          | {t.def}: <strong>{playerStats.def}</strong>
           {shieldTurns > 0 && (
-            <span style={{ marginLeft: '6px', color: '#e040fb', fontWeight: 'bold' }}>
+            <span style={{ marginLeft: '4px', color: '#e040fb', fontWeight: 'bold' }}>
               (+8 🍇)
+            </span>
+          )}
+          {saperaviTurns > 0 && (
+            <span style={{ marginLeft: '4px', color: '#ff4081', fontWeight: 'bold' }}>
+              (-2 🍷)
             </span>
           )}
         </p>
@@ -4907,6 +5258,34 @@ export default function VaultRunner() {
             fontWeight: 'bold'
           }}>
             🍇 {lang === 'en' ? `Churchkhela Shield: ${shieldTurns} turns (+8 DEF)` : `ჩურჩხელის ფარი: ${shieldTurns} სვლა (+8 DEF)`}
+          </div>
+        )}
+        {khinkaliTurns > 0 && (
+          <div style={{
+            backgroundColor: 'rgba(255, 145, 0, 0.15)',
+            border: '1px solid #ff9100',
+            borderRadius: '4px',
+            padding: '3px 6px',
+            margin: '3px 0',
+            color: '#ff9100',
+            fontSize: '11px',
+            fontWeight: 'bold'
+          }}>
+            🥟 {lang === 'en' ? `Khinkali Feast: ${khinkaliTurns} turns (+8 ATK & 2x Shot)` : `ხინკლის წვეულება: ${khinkaliTurns} სვლა (+8 ATK და 2x სროლა)`}
+          </div>
+        )}
+        {saperaviTurns > 0 && (
+          <div style={{
+            backgroundColor: 'rgba(255, 64, 129, 0.15)',
+            border: '1px solid #ff4081',
+            borderRadius: '4px',
+            padding: '3px 6px',
+            margin: '3px 0',
+            color: '#ff4081',
+            fontSize: '11px',
+            fontWeight: 'bold'
+          }}>
+            🍷 {lang === 'en' ? `Supra Boost: ${saperaviTurns} turns (65% 2x Crit, -2 DEF)` : `სუფრის ძალა: ${saperaviTurns} სვლა (65% 2x კრიტი, -2 DEF)`}
           </div>
         )}
         <p style={{ margin: '2px 0', fontSize: '13px' }}>
@@ -5262,7 +5641,7 @@ export default function VaultRunner() {
         {/* Board Auto-Collect Button (Only visible when ALL monsters are dead & (items remain on floor OR player is not next to exit)) */}
         {(() => {
           if (enemies.length > 0) return null;
-          const hasItems = grid.some(row => row.some(cell => cell === 'G' || cell === 'B' || cell === 'C' || cell === 'U'));
+          const hasItems = grid.some(row => row.some(cell => cell === 'G' || cell === 'B' || cell === 'C' || cell === 'K' || cell === 'V' || cell === 'U'));
           let exitPos: Position | null = null;
           for (let y = 0; y < GRID_SIZE; y++) {
             for (let x = 0; x < GRID_SIZE; x++) {
@@ -5343,6 +5722,8 @@ export default function VaultRunner() {
           playerClass={playerClass}
           currentLevel={currentLevel}
           shieldTurns={shieldTurns}
+          khinkaliTurns={khinkaliTurns}
+          saperaviTurns={saperaviTurns}
           enemies={enemies}
           projectilePath={projectilePath}
           projectileColor={projectileColor}
@@ -5756,6 +6137,8 @@ interface GameCellProps {
   playerClass: CharacterClass;
   isAnimating: boolean;
   shieldActive: boolean;
+  khinkaliActive: boolean;
+  saperaviActive: boolean;
   enemyId?: string;
   enemyIsBoss?: boolean;
   bossEntrancePhase: 'NONE' | 'SUMMONING' | 'METEOR_SLAM' | 'ROAR';
@@ -5784,6 +6167,8 @@ const GameCell = React.memo(function GameCell({
   playerClass,
   isAnimating,
   shieldActive,
+  khinkaliActive,
+  saperaviActive,
   enemyId,
   enemyIsBoss,
   bossEntrancePhase,
@@ -5931,6 +6316,16 @@ const GameCell = React.memo(function GameCell({
     color = '#e040fb';
     cursor = 'pointer';
     bg = 'rgba(224, 64, 251, 0.12)';
+  } else if (cell === 'K') {
+    glyph = '🥟';
+    color = '#ff9100';
+    cursor = 'pointer';
+    bg = 'rgba(255, 145, 0, 0.16)';
+  } else if (cell === 'V') {
+    glyph = '🍷';
+    color = '#ff4081';
+    cursor = 'pointer';
+    bg = 'rgba(213, 0, 87, 0.18)';
   } else if (cell === 'U') {
     glyph = playerClass === 'Fighter' ? '💍' : (playerClass === 'Bebia' ? '🇬🇪' : '⚡');
     color = '#ffd700';
@@ -5969,11 +6364,27 @@ const GameCell = React.memo(function GameCell({
     color = playerClass === 'Fighter' ? '#ff69b4' : '#ff1744';
   }
 
-  const playerShieldStyle: React.CSSProperties | undefined = (isPlayer && shieldActive) ? {
-    boxShadow: '0 0 10px 3px rgba(224, 64, 251, 0.85)',
-    border: '1px solid #e040fb',
-    borderRadius: '3px',
-  } : undefined;
+  const playerBuffStyle: React.CSSProperties | undefined = isPlayer
+    ? (saperaviActive
+        ? {
+            boxShadow: '0 0 11px 3px rgba(255, 64, 129, 0.85)',
+            border: '1px solid #ff4081',
+            borderRadius: '3px',
+          }
+        : khinkaliActive
+        ? {
+            boxShadow: '0 0 11px 3px rgba(255, 145, 0, 0.85)',
+            border: '1px solid #ff9100',
+            borderRadius: '3px',
+          }
+        : shieldActive
+        ? {
+            boxShadow: '0 0 10px 3px rgba(224, 64, 251, 0.85)',
+            border: '1px solid #e040fb',
+            borderRadius: '3px',
+          }
+        : undefined)
+    : undefined;
 
   const isUltimateTile = cell === 'U';
   const ultimateTileStyle: React.CSSProperties | undefined = isUltimateTile ? {
@@ -6013,7 +6424,7 @@ const GameCell = React.memo(function GameCell({
         cursor,
         backgroundColor: bg,
         position: 'relative',
-        ...playerShieldStyle,
+        ...playerBuffStyle,
         ...ultimateTileStyle,
         ...bossCellExtraStyle,
       }}
@@ -6079,6 +6490,8 @@ interface GameBoardProps {
   playerClass: CharacterClass;
   currentLevel: number;
   shieldTurns: number;
+  khinkaliTurns: number;
+  saperaviTurns: number;
   enemies: Enemy[];
   projectilePath: Position[];
   projectileColor: string;
@@ -6105,6 +6518,8 @@ const GameBoard = React.memo(function GameBoard({
   playerClass,
   currentLevel,
   shieldTurns,
+  khinkaliTurns,
+  saperaviTurns,
   enemies,
   projectilePath,
   projectileColor,
@@ -6225,6 +6640,8 @@ const GameBoard = React.memo(function GameBoard({
                 playerClass={playerClass}
                 isAnimating={isAnimating}
                 shieldActive={shieldTurns > 0}
+                khinkaliActive={khinkaliTurns > 0}
+                saperaviActive={saperaviTurns > 0}
                 enemyId={enemy?.id}
                 enemyIsBoss={enemy?.isBoss}
                 bossEntrancePhase={bossEntrancePhase}
