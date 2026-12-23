@@ -2281,5 +2281,13 @@
       "Northbound: 96 St-bound trains are having longer wait times at 7 Av (up to 12 mins, normally every 10 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Ocean Pkwy (up to 14 mins, normally every 9 mins)."
     ]
+  },
+  {
+    "date": "2026-12-23T19:23:43.538Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between Beverley Rd and Church Av (up to 13 mins, normally every 10 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Avenue H and Coney Island - Stillwell Av (up to 12 mins, normally every 9 mins)."
+    ]
   }
 ]
