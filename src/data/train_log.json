@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-24T19:19:08.145Z",
+    "status": "Service Change",
+    "details": [
+      "Southbound: Some Coney Island - Stillwell Av-bound trains are skipping Parkside Av, Beverley Rd, Cortelyou Rd, Avenue H, Avenue J, and Avenue M."
+    ]
+  },
+  {
     "date": "2026-12-23T19:23:43.538Z",
     "status": "Delays",
     "details": [
@@ -207,13 +214,6 @@
     "status": "Delays",
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times between 14 St - Union Sq and Canal St (up to 12 mins, normally every 10 mins)."
-    ]
-  },
-  {
-    "date": "2026-11-18T21:02:01.914Z",
-    "status": "Delays",
-    "details": [
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Sheepshead Bay and Ocean Pkwy (up to 19 mins, normally every 13 mins)."
     ]
   }
 ]
