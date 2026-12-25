@@ -2296,5 +2296,12 @@
     "details": [
       "Southbound: Some Coney Island - Stillwell Av-bound trains are skipping Parkside Av, Beverley Rd, Cortelyou Rd, Avenue H, Avenue J, and Avenue M."
     ]
+  },
+  {
+    "date": "2026-12-25T19:07:14.073Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between Neck Rd and 34 St - Herald Sq (up to 12 mins, normally every 8 mins)."
+    ]
   }
 ]
