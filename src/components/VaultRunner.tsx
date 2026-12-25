@@ -49,6 +49,20 @@ const TRANSLATIONS = {
     bebiaActive: '🔥 Georgia Fire!',
     sopoUltimate: '💍 Proposal Ultimate',
     sopoActive: '❤️ Proposing...',
+    irinkaUltimate: '📸 Camera Flash',
+    irinkaActive: '📸 Flashing...',
+    christineUltimate: '📖 Chapter Storm',
+    christineActive: '⚡ Storming...',
+    reneUltimate: '🦊 Fox Dash',
+    reneActive: '🦊 Dashing...',
+    sandroUltimate: '🛡️ Khevsurian Phalanx',
+    sandroActive: '🛡️ Shockwave!',
+    arcaneExpiredLog: '📖 Christine\'s Chapter Storm ATK boost has faded.',
+    evasionExpiredLog: '🦊 Rene\'s Fox Dash evasion & guaranteed crits have worn off.',
+    phalanxExpiredLog: '🛡️ Sandro\'s Khevsurian Phalanx shield has faded.',
+    foxCritLog: (dmg: number) => `🦊⚡ FOX CRIT! Backstab critical strike for ${dmg} DMG!`,
+    foxEvadeLog: '🦊 Fox Evasion! Effortlessly dodged the enemy strike!',
+    enemyStunnedSkipLog: '💫 Enemy is blinded/stunned and cannot strike back!',
     autoCollectGold: '💰 Auto-Collect All Items (C)',
     autoCollecting: '🏃 Collecting All Items & Moving to Exit...',
     noGoldToCollect: 'No items left to collect and already next to exit.',
@@ -190,6 +204,20 @@ const TRANSLATIONS = {
     bebiaActive: '🔥 ქართული ცეცხლი!',
     sopoUltimate: '💍 სოფოს ძალა (Proposal)',
     sopoActive: '❤️ ხელის თხოვნა...',
+    irinkaUltimate: '📸 კამერის ფლეში',
+    irinkaActive: '📸 განათება...',
+    christineUltimate: '📖 თავების ქარიშხალი',
+    christineActive: '⚡ ქარიშხალი...',
+    reneUltimate: '🦊 მელიის ნახტომი',
+    reneActive: '🦊 ნახტომი...',
+    sandroUltimate: '🛡️ ხევსურული ფალანგა',
+    sandroActive: '🛡️ დარტყმის ტალღა!',
+    arcaneExpiredLog: '📖 ქრისტინეს თავების ქარიშხლის ATK გაძლიერება დასრულდა.',
+    evasionExpiredLog: '🦊 რენეს მელიის აცილება და გარანტირებული კრიტები დასრულდა.',
+    phalanxExpiredLog: '🛡️ სანდროს ხევსურული ფალანგის ფარი დასრულდა.',
+    foxCritLog: (dmg: number) => `🦊⚡ მელიის კრიტი! ზურგიდან კრიტიკული დარტყმა ${dmg} ზიანით!`,
+    foxEvadeLog: '🦊 მელიის აცილება! ოსტატურად აიცილეთ მტრის დარტყმა!',
+    enemyStunnedSkipLog: '💫 მტერი დაბრმავებული/გაშეშებულია და ვერ გირტყამთ!',
     autoCollectGold: '💰 ყველაფრის შეგროვება (C)',
     autoCollecting: '🏃 ნივთების შეგროვება და გასასვლელთან მისვლა...',
     noGoldToCollect: 'შესაგროვებელი ნივთები აღარ არის და უკვე გასასვლელთან ხართ.',
@@ -425,6 +453,7 @@ interface Enemy {
   maxHp: number;
   atk: number;
   isBoss?: boolean;
+  stunTurns?: number;
 }
 
 interface SavedFloorState {
@@ -1138,6 +1167,11 @@ export default function VaultRunner() {
   const [shieldTurns, setShieldTurns] = useState<number>(0);
   const [khinkaliTurns, setKhinkaliTurns] = useState<number>(0);
   const [saperaviTurns, setSaperaviTurns] = useState<number>(0);
+  const [arcaneTurns, setArcaneTurns] = useState<number>(0);
+  const [evasionTurns, setEvasionTurns] = useState<number>(0);
+  const [phalanxTurns, setPhalanxTurns] = useState<number>(0);
+  const [secretsRevealed, setSecretsRevealed] = useState<boolean>(false);
+  const [activeClassOverlay, setActiveClassOverlay] = useState<'NONE' | 'CAMERA_FLASH' | 'CHAPTER_STORM' | 'FOX_DASH' | 'PHALANX'>('NONE');
   const [isSecretRoom, setIsSecretRoom] = useState<boolean>(false);
   const savedFloorStateRef = React.useRef<SavedFloorState | null>(null);
 
@@ -2152,6 +2186,167 @@ export default function VaultRunner() {
     }
   }, []);
 
+  // --- RETRO CAMERA FLASH SOUND (IRINKA ULTIMATE) ---
+  const playCameraFlashSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      // Mechanical shutter snap (short white noise burst)
+      const bufSize = Math.floor(ctx.sampleRate * 0.08);
+      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.28, ctx.currentTime);
+      nGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      noise.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(ctx.currentTime);
+
+      // Rising flash capacitor whine + dazzling chime
+      const whine = ctx.createOscillator();
+      const wGain = ctx.createGain();
+      whine.type = 'sine';
+      whine.frequency.setValueAtTime(900, ctx.currentTime + 0.04);
+      whine.frequency.exponentialRampToValueAtTime(3200, ctx.currentTime + 0.32);
+      wGain.gain.setValueAtTime(0.14, ctx.currentTime + 0.04);
+      wGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.36);
+      whine.connect(wGain);
+      wGain.connect(ctx.destination);
+      whine.start(ctx.currentTime + 0.04);
+      whine.stop(ctx.currentTime + 0.36);
+    } catch (e) {
+      console.warn("Web Audio camera flash sound failed", e);
+    }
+  }, []);
+
+  // --- RETRO CHAPTER STORM SOUND (CHRISTINE ULTIMATE) ---
+  const playChapterStormSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      // Cascading arcane lightning arpeggio
+      const notes = [392.0, 493.88, 587.33, 739.99, 880.0, 1174.66];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq * 2, ctx.currentTime + idx * 0.055);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.055);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime + idx * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.055 + 0.24);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.055);
+        osc.stop(ctx.currentTime + idx * 0.055 + 0.24);
+      });
+    } catch (e) {
+      console.warn("Web Audio chapter storm sound failed", e);
+    }
+  }, []);
+
+  // --- RETRO FOX DASH & DODGE SOUNDS (RENE ULTIMATE) ---
+  const playFoxDashSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      // Swift whoosh sweep + critical blade zing
+      const whoosh = ctx.createOscillator();
+      const wGain = ctx.createGain();
+      whoosh.type = 'triangle';
+      whoosh.frequency.setValueAtTime(220, ctx.currentTime);
+      whoosh.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.14);
+      wGain.gain.setValueAtTime(0.16, ctx.currentTime);
+      wGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      whoosh.connect(wGain);
+      wGain.connect(ctx.destination);
+      whoosh.start(ctx.currentTime);
+      whoosh.stop(ctx.currentTime + 0.18);
+
+      const slash = ctx.createOscillator();
+      const sGain = ctx.createGain();
+      slash.type = 'sawtooth';
+      slash.frequency.setValueAtTime(1400, ctx.currentTime + 0.14);
+      slash.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.30);
+      sGain.gain.setValueAtTime(0.16, ctx.currentTime + 0.14);
+      sGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+      slash.connect(sGain);
+      sGain.connect(ctx.destination);
+      slash.start(ctx.currentTime + 0.14);
+      slash.stop(ctx.currentTime + 0.32);
+    } catch (e) {
+      console.warn("Web Audio fox dash sound failed", e);
+    }
+  }, []);
+
+  const playDodgeSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1040, ctx.currentTime + 0.11);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.12);
+    } catch (e) {
+      console.warn("Web Audio dodge sound failed", e);
+    }
+  }, []);
+
+  // --- RETRO KHEVSURIAN PHALANX SHOCKWAVE SOUND (SANDRO ULTIMATE) ---
+  const playPhalanxSound = useCallback(() => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      // Metallic shield clang + deep shockwave boom
+      const clang = ctx.createOscillator();
+      const cGain = ctx.createGain();
+      clang.type = 'square';
+      clang.frequency.setValueAtTime(640, ctx.currentTime);
+      clang.frequency.exponentialRampToValueAtTime(280, ctx.currentTime + 0.2);
+      cGain.gain.setValueAtTime(0.16, ctx.currentTime);
+      cGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      clang.connect(cGain);
+      cGain.connect(ctx.destination);
+      clang.start(ctx.currentTime);
+      clang.stop(ctx.currentTime + 0.22);
+
+      const boom = ctx.createOscillator();
+      const bGain = ctx.createGain();
+      boom.type = 'sawtooth';
+      boom.frequency.setValueAtTime(130, ctx.currentTime + 0.04);
+      boom.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.42);
+      bGain.gain.setValueAtTime(0.24, ctx.currentTime + 0.04);
+      bGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.44);
+      boom.connect(bGain);
+      bGain.connect(ctx.destination);
+      boom.start(ctx.currentTime + 0.04);
+      boom.stop(ctx.currentTime + 0.44);
+    } catch (e) {
+      console.warn("Web Audio phalanx sound failed", e);
+    }
+  }, []);
+
   // --- RETRO ULTIMATE CHARGE PICKUP SOUND ---
   const playUltimatePickupSound = useCallback(() => {
     try {
@@ -2426,6 +2621,527 @@ export default function VaultRunner() {
     setScore(prev => prev + 50);
     setLog(prev => [TRANSLATIONS[lang].secretRoomDiscoveredLog, ...prev]);
   }, [lang, playSecretRoomExplosionSound]);
+
+  // --- SHARED DEFEAT REWARDS HELPER FOR CLASS ULTIMATES ---
+  const grantUltimateDefeatRewards = useCallback((defeated: Enemy, logs: string[]) => {
+    const currentT = TRANSLATIONS[lang];
+    if (defeated.isBoss) {
+      logs.unshift(currentT.bossDefeatedLog);
+      setScore(prev => prev + 100);
+
+      const adjacentDeltas = [
+        [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]
+      ];
+      const lootTiles: [number, number][] = [];
+      for (const [dx, dy] of adjacentDeltas) {
+        const lx = defeated.x + dx;
+        const ly = defeated.y + dy;
+        if (grid[ly] && grid[ly][lx] === '.') {
+          lootTiles.push([lx, ly]);
+          if (lootTiles.length >= 4) break;
+        }
+      }
+      if (lootTiles.length > 0) {
+        setGrid(prevGrid => prevGrid.map((row, y) =>
+          row.map((cell, x) => (lootTiles.some(([lx, ly]) => lx === x && ly === y) ? 'G' : cell))
+        ));
+        setGoldValues(prev => {
+          const added: Record<string, number> = {};
+          lootTiles.forEach(([lx, ly]) => {
+            added[`${lx},${ly}`] = Math.floor(Math.random() * 20) + 25;
+          });
+          return { ...prev, ...added };
+        });
+      }
+    } else {
+      logs.unshift(currentT.enemyDefeatedLog);
+      setScore(prev => prev + 20);
+    }
+
+    setMonstersKilled(prev => prev + 1);
+
+    const dropsUltimate = !defeated.isBoss && Math.random() < 0.15;
+    if (dropsUltimate) {
+      setGrid(prevGrid => prevGrid.map((row, y) =>
+        row.map((cell, x) => (x === defeated.x && y === defeated.y ? 'U' : cell))
+      ));
+      logs.unshift(
+        lang === 'en'
+          ? '⚡ The enemy dropped an Ultimate Charge!'
+          : '⚡ მტერმა ულტიმატუმის დამუხტვა დააგდო!'
+      );
+    }
+  }, [grid, lang]);
+
+  // --- IRINKA (ROGUE) ULTIMATE: CAMERA FLASH ---
+  const triggerIrinkaUltimate = useCallback(() => {
+    if (gameState !== 'PLAYING' || isAnimating || isBebiaActive || isSopoActive || isBossIntro) return;
+    if (ultimateCharges <= 0) {
+      setLog(prev => [
+        lang === 'en'
+          ? "⚠️ No Ultimate charges remaining! Look for scrolls on the dungeon floor."
+          : "⚠️ ულტიმატუმის ძალა ამოიწურა! მოძებნეთ გრაგნილები იატაკზე.",
+        ...prev
+      ]);
+      return;
+    }
+
+    // Scan floor for cracked walls ('W') and secret portals ('R')
+    const secretTiles: Position[] = [];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (grid[y] && (grid[y][x] === 'W' || grid[y][x] === 'R')) {
+          secretTiles.push({ x, y });
+        }
+      }
+    }
+
+    if (enemies.length === 0 && secretTiles.length === 0) {
+      setLog(prev => [
+        lang === 'en'
+          ? "📸 No enemies or hidden secrets detected on this floor!"
+          : "📸 ამ დონეზე არც მტრებია და არც დამალული საიდუმლოებები!",
+        ...prev
+      ]);
+      return;
+    }
+
+    setUltimateCharges(prev => Math.max(0, prev - 1));
+    setIsAnimating(true);
+    setActiveClassOverlay('CAMERA_FLASH');
+    playCameraFlashSound();
+    setSecretsRevealed(true);
+
+    // Blind & freeze all enemies for 3 turns
+    const stunnedEnemies = enemies.map(e => ({
+      ...e,
+      stunTurns: Math.max(e.stunTurns || 0, 3)
+    }));
+    setEnemies(stunnedEnemies);
+    enemiesRef.current = stunnedEnemies;
+
+    // Flash bursts on all enemies and secret tiles
+    const flashPoints: Position[] = [
+      ...stunnedEnemies.map(e => ({ x: e.x, y: e.y })),
+      ...secretTiles
+    ];
+    setExplosionPositions(flashPoints);
+
+    const newLogs: string[] = [];
+    if (secretTiles.length > 0) {
+      newLogs.push(
+        lang === 'en'
+          ? `🔍 Flash revealed ${secretTiles.length} hidden secret ${secretTiles.length === 1 ? 'passage/portal' : 'passages/portals'} glowing on the floor!`
+          : `🔍 ფლეშმა იატაკზე ${secretTiles.length} დამალული საიდუმლო კედელი/პორტალი გამოაჩინა!`
+      );
+    } else {
+      newLogs.push(
+        lang === 'en'
+          ? `🔍 Flash scanned the chamber — no hidden cracked walls or rifts on this floor.`
+          : `🔍 ფლეშმა შეამოწმა ოთახი — ამ დონეზე დამალული კედელი ან პორტალი არ არის.`
+      );
+    }
+    if (stunnedEnemies.length > 0) {
+      newLogs.unshift(
+        lang === 'en'
+          ? `📸 IRINKA CAMERA FLASH! Blinded & froze all ${stunnedEnemies.length} invaders for 3 turns!`
+          : `📸 ირინკას კამერის ფლეში! ყველა ${stunnedEnemies.length} მტერი დაბრმავდა და გაშეშდა 3 სვლით!`
+      );
+    }
+    setLog(prev => [...newLogs, ...prev]);
+
+    setTimeout(() => {
+      setExplosionPositions([]);
+      setActiveClassOverlay('NONE');
+      setIsAnimating(false);
+    }, 650);
+  }, [gameState, isAnimating, isBebiaActive, isSopoActive, isBossIntro, ultimateCharges, grid, enemies, lang, playCameraFlashSound]);
+
+  // --- CHRISTINE (MAGE) ULTIMATE: CHAPTER STORM ---
+  const triggerChristineUltimate = useCallback(() => {
+    if (gameState !== 'PLAYING' || isAnimating || isBebiaActive || isSopoActive || isBossIntro) return;
+    if (ultimateCharges <= 0) {
+      setLog(prev => [
+        lang === 'en'
+          ? "⚠️ No Ultimate charges remaining! Look for scrolls on the dungeon floor."
+          : "⚠️ ულტიმატუმის ძალა ამოიწურა! მოძებნეთ გრაგნილები იატაკზე.",
+        ...prev
+      ]);
+      return;
+    }
+    if (enemies.length === 0) {
+      setLog(prev => [lang === 'en' ? "No enemies to unleash Chapter Storm on!" : "დასამარცხებელი მტერი არ არის!", ...prev]);
+      return;
+    }
+
+    setUltimateCharges(prev => Math.max(0, prev - 1));
+    setIsAnimating(true);
+    setActiveClassOverlay('CHAPTER_STORM');
+    playChapterStormSound();
+
+    // Boost Christine's ATK by +10 for 6 turns
+    setArcaneTurns(prev => prev + 6);
+
+    // Pick up to 3 closest invaders
+    const sortedTargets = [...enemies]
+      .sort((a, b) => {
+        const da = Math.hypot(a.x - playerPosition.x, a.y - playerPosition.y);
+        const db = Math.hypot(b.x - playerPosition.x, b.y - playerPosition.y);
+        return da - db;
+      })
+      .slice(0, 3);
+
+    setLog(prev => [
+      lang === 'en'
+        ? `📖 CHRISTINE CHAPTER STORM! Arcane burst chains across ${sortedTargets.length} invaders & grants +10 ATK for 6 turns!`
+        : `📖 ქრისტინეს თავების ქარიშხალი! მაგიური ტალღა უტევს ${sortedTargets.length} მტერს და გმატებთ +10 ATK 6 სვლით!`,
+      ...prev
+    ]);
+
+    const workingEnemies = enemies.map(e => ({ ...e }));
+    const effectiveAtk = playerStats.atk + (khinkaliTurns > 0 ? 8 : 0) + 10;
+    const isSaperaviBoosted = saperaviTurns > 0;
+
+    setProjectileColor('#00e5ff');
+    let chainIdx = 0;
+    let prevAnchor: Position = { ...playerPosition };
+
+    const strikeNextTarget = () => {
+      if (chainIdx >= sortedTargets.length) {
+        setProjectilePath([]);
+        setProjectileColor('');
+        setExplosionPositions([]);
+        setActiveClassOverlay('NONE');
+        setIsAnimating(false);
+        return;
+      }
+
+      const targetRef = sortedTargets[chainIdx];
+      const seg = getBresenhamPath(prevAnchor.x, prevAnchor.y, targetRef.x, targetRef.y);
+      setProjectilePath(seg.length > 0 ? seg : [{ x: targetRef.x, y: targetRef.y }]);
+      setExplosionPositions([{ x: targetRef.x, y: targetRef.y }]);
+      playLaserSound();
+
+      const liveIdx = workingEnemies.findIndex(e => e.id === targetRef.id);
+      if (liveIdx !== -1) {
+        const target = workingEnemies[liveIdx];
+        let dmg = Math.max(1, Math.floor(effectiveAtk * 1.6) - Math.floor(Math.random() * 4));
+        const isCrit = isSaperaviBoosted && Math.random() < 0.65;
+        if (isCrit) {
+          dmg *= 2;
+          playCritSound();
+        }
+        target.hp -= dmg;
+        const stepLogs: string[] = [
+          lang === 'en'
+            ? `⚡ Chapter Storm arcs to ${getEnemyName(currentLevel, lang, target.isBoss)} for ${dmg} DMG!${isCrit ? ' (SUPRA CRIT!)' : ''}`
+            : `⚡ თავების ქარიშხალი ურტყამს ${getEnemyName(currentLevel, lang, target.isBoss)}-ს ${dmg} ზიანით!${isCrit ? ' (სუფრის კრიტი!)' : ''}`
+        ];
+
+        if (target.hp <= 0) {
+          workingEnemies.splice(liveIdx, 1);
+          grantUltimateDefeatRewards(target, stepLogs);
+        }
+
+        setEnemies([...workingEnemies]);
+        enemiesRef.current = [...workingEnemies];
+        setLog(prev => [...stepLogs, ...prev]);
+      }
+
+      prevAnchor = { x: targetRef.x, y: targetRef.y };
+      chainIdx++;
+      setTimeout(strikeNextTarget, 220);
+    };
+
+    strikeNextTarget();
+  }, [gameState, isAnimating, isBebiaActive, isSopoActive, isBossIntro, ultimateCharges, enemies, playerPosition, playerStats.atk, khinkaliTurns, saperaviTurns, currentLevel, lang, getBresenhamPath, playChapterStormSound, playLaserSound, playCritSound, grantUltimateDefeatRewards]);
+
+  // --- RENE ULTIMATE: FOX DASH ---
+  const triggerReneUltimate = useCallback(() => {
+    if (gameState !== 'PLAYING' || isAnimating || isBebiaActive || isSopoActive || isBossIntro) return;
+    if (ultimateCharges <= 0) {
+      setLog(prev => [
+        lang === 'en'
+          ? "⚠️ No Ultimate charges remaining! Look for scrolls on the dungeon floor."
+          : "⚠️ ულტიმატუმის ძალა ამოიწურა! მოძებნეთ გრაგნილები იატაკზე.",
+        ...prev
+      ]);
+      return;
+    }
+    if (enemies.length === 0) {
+      setLog(prev => [lang === 'en' ? "No enemies to ambush with Fox Dash!" : "დასამარცხებელი მტერი არ არის!", ...prev]);
+      return;
+    }
+
+    setUltimateCharges(prev => Math.max(0, prev - 1));
+    setIsAnimating(true);
+    setActiveClassOverlay('FOX_DASH');
+    playFoxDashSound();
+
+    // Find nearest enemy
+    const sorted = [...enemies].sort((a, b) => {
+      const da = Math.hypot(a.x - playerPosition.x, a.y - playerPosition.y);
+      const db = Math.hypot(b.x - playerPosition.x, b.y - playerPosition.y);
+      return da - db;
+    });
+    const nearest = sorted[0];
+
+    // Compute the tile directly behind the nearest enemy relative to Rene
+    const dirX = Math.sign(nearest.x - playerPosition.x);
+    const dirY = Math.sign(nearest.y - playerPosition.y);
+    const idealBehind: Position = { x: nearest.x + dirX, y: nearest.y + dirY };
+
+    const isWalkableForDash = (x: number, y: number) => {
+      if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return false;
+      const cell = grid[y]?.[x];
+      if (!cell || cell === '#' || cell === 'W' || cell === 'R' || cell === 'S') return false;
+      if (enemies.some(e => e.x === x && e.y === y)) return false;
+      return true;
+    };
+
+    let dashDest: Position = { ...playerPosition };
+    if (isWalkableForDash(idealBehind.x, idealBehind.y)) {
+      dashDest = idealBehind;
+    } else {
+      // Fall back to adjacent tile around enemy farthest from Rene's original position (flank!)
+      const adj = [
+        { x: nearest.x - 1, y: nearest.y - 1 }, { x: nearest.x, y: nearest.y - 1 }, { x: nearest.x + 1, y: nearest.y - 1 },
+        { x: nearest.x - 1, y: nearest.y },                                         { x: nearest.x + 1, y: nearest.y },
+        { x: nearest.x - 1, y: nearest.y + 1 }, { x: nearest.x, y: nearest.y + 1 }, { x: nearest.x + 1, y: nearest.y + 1 },
+      ].filter(p => isWalkableForDash(p.x, p.y));
+
+      if (adj.length > 0) {
+        adj.sort((a, b) => {
+          const da = Math.hypot(a.x - playerPosition.x, a.y - playerPosition.y);
+          const db = Math.hypot(b.x - playerPosition.x, b.y - playerPosition.y);
+          return db - da;
+        });
+        dashDest = adj[0];
+      }
+    }
+
+    const trail = getBresenhamPath(playerPosition.x, playerPosition.y, dashDest.x, dashDest.y);
+    setProjectileColor('#e040fb');
+    setProjectilePath(trail.length > 0 ? trail : [dashDest]);
+
+    // Move Rene behind the target and grant 2 turns of Evasion + Guaranteed Crits
+    setPlayerPosition(dashDest);
+    setEvasionTurns(prev => prev + 2);
+
+    setTimeout(() => {
+      setProjectilePath([]);
+      setExplosionPositions([{ x: nearest.x, y: nearest.y }]);
+      playCritSound();
+
+      const workingEnemies = enemies.map(e => ({ ...e }));
+      const liveIdx = workingEnemies.findIndex(e => e.id === nearest.id);
+      const effectiveAtk = playerStats.atk + (khinkaliTurns > 0 ? 8 : 0);
+      const backstabDmg = Math.max(1, Math.floor(effectiveAtk * 2.5));
+      const newLogs: string[] = [];
+
+      if (liveIdx !== -1) {
+        const target = workingEnemies[liveIdx];
+        target.hp -= backstabDmg;
+        newLogs.push(
+          lang === 'en'
+            ? `🦊⚡ RENE FOX DASH! Darted behind ${getEnemyName(currentLevel, lang, target.isBoss)} for a guaranteed ${backstabDmg} CRIT & 2 turns of Evasion!`
+            : `🦊⚡ რენეს მელიის ნახტომი! ზურგიდან გარანტირებული ${backstabDmg} კრიტიკული დარტყმა და 2 სვლით აცილება!`
+        );
+        if (target.hp <= 0) {
+          workingEnemies.splice(liveIdx, 1);
+          grantUltimateDefeatRewards(target, newLogs);
+        }
+        setEnemies(workingEnemies);
+        enemiesRef.current = workingEnemies;
+      }
+
+      setLog(prev => [...newLogs, ...prev]);
+
+      setTimeout(() => {
+        setExplosionPositions([]);
+        setProjectileColor('');
+        setActiveClassOverlay('NONE');
+        setIsAnimating(false);
+      }, 240);
+    }, 180);
+  }, [gameState, isAnimating, isBebiaActive, isSopoActive, isBossIntro, ultimateCharges, enemies, playerPosition, grid, playerStats.atk, khinkaliTurns, currentLevel, lang, getBresenhamPath, playFoxDashSound, playCritSound, grantUltimateDefeatRewards]);
+
+  // --- SANDRO ULTIMATE: KHEVSURIAN PHALANX ---
+  const triggerSandroUltimate = useCallback(() => {
+    if (gameState !== 'PLAYING' || isAnimating || isBebiaActive || isSopoActive || isBossIntro) return;
+    if (ultimateCharges <= 0) {
+      setLog(prev => [
+        lang === 'en'
+          ? "⚠️ No Ultimate charges remaining! Look for scrolls on the dungeon floor."
+          : "⚠️ ულტიმატუმის ძალა ამოიწურა! მოძებნეთ გრაგნილები იატაკზე.",
+        ...prev
+      ]);
+      return;
+    }
+    if (enemies.length === 0) {
+      setLog(prev => [lang === 'en' ? "No enemies to knock back!" : "დასამარცხებელი მტერი არ არის!", ...prev]);
+      return;
+    }
+
+    setUltimateCharges(prev => Math.max(0, prev - 1));
+    setIsAnimating(true);
+    setActiveClassOverlay('PHALANX');
+    playPhalanxSound();
+
+    // Grant temporary Khevsurian Phalanx Shield (+10 DEF for 6 turns)
+    setPhalanxTurns(prev => prev + 6);
+
+    // Expanding shockwave visual ring 1
+    const ring1: Position[] = [];
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const rx = playerPosition.x + dx;
+        const ry = playerPosition.y + dy;
+        if (rx >= 0 && rx < GRID_SIZE && ry >= 0 && ry < GRID_SIZE) {
+          ring1.push({ x: rx, y: ry });
+        }
+      }
+    }
+    setExplosionPositions(ring1);
+
+    setTimeout(() => {
+      // Visual ring 2
+      const ring2: Position[] = [];
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2) continue;
+          const rx = playerPosition.x + dx;
+          const ry = playerPosition.y + dy;
+          if (rx >= 0 && rx < GRID_SIZE && ry >= 0 && ry < GRID_SIZE) {
+            ring2.push({ x: rx, y: ry });
+          }
+        }
+      }
+      setExplosionPositions(ring2);
+
+      const workingEnemies = enemies.map(e => ({ ...e }));
+      // Prioritize enemies within Chebyshev distance <= 5; if none are close, shockwave reaches all enemies on floor
+      const nearbyIds = new Set(
+        workingEnemies
+          .filter(e => Math.max(Math.abs(e.x - playerPosition.x), Math.abs(e.y - playerPosition.y)) <= 5)
+          .map(e => e.id)
+      );
+      const affectedIds = nearbyIds.size > 0 ? nearbyIds : new Set(workingEnemies.map(e => e.id));
+
+      // Sort farthest first so knockback doesn't unnecessarily collide before outer enemies move
+      workingEnemies.sort((a, b) => {
+        const da = Math.hypot(a.x - playerPosition.x, a.y - playerPosition.y);
+        const db = Math.hypot(b.x - playerPosition.x, b.y - playerPosition.y);
+        return db - da;
+      });
+
+      const effectiveAtk = playerStats.atk + (khinkaliTurns > 0 ? 8 : 0);
+      const isSaperaviBoosted = saperaviTurns > 0;
+      const newLogs: string[] = [];
+      let wallSlams = 0;
+      let hitCount = 0;
+      const crackedWallsBroken: Position[] = [];
+      const defeatedList: Enemy[] = [];
+
+      for (const enemy of workingEnemies) {
+        if (!affectedIds.has(enemy.id)) continue;
+        hitCount++;
+
+        const pushX = Math.sign(enemy.x - playerPosition.x);
+        const pushY = Math.sign(enemy.y - playerPosition.y);
+        let slammed = false;
+
+        // Push up to 2 tiles away from Sandro
+        for (let step = 0; step < 2; step++) {
+          const nx = enemy.x + pushX;
+          const ny = enemy.y + pushY;
+          const outOfBounds = nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE;
+          const cell = !outOfBounds ? grid[ny]?.[nx] : '#';
+          const hitOtherEnemy = !outOfBounds && workingEnemies.some(o => o.id !== enemy.id && o.hp > 0 && o.x === nx && o.y === ny);
+
+          if (outOfBounds || cell === '#' || cell === 'W' || hitOtherEnemy) {
+            slammed = true;
+            if (!outOfBounds && cell === 'W') {
+              crackedWallsBroken.push({ x: nx, y: ny });
+            }
+            break;
+          } else if (cell !== 'R') {
+            enemy.x = nx;
+            enemy.y = ny;
+          } else {
+            slammed = true;
+            break;
+          }
+        }
+
+        let dmg = Math.max(1, Math.floor(effectiveAtk * 1.1));
+        if (slammed) {
+          wallSlams++;
+          dmg += 18; // Bonus wall-slam stun damage!
+          enemy.stunTurns = Math.max(enemy.stunTurns || 0, 2);
+        }
+        if (isSaperaviBoosted && Math.random() < 0.65) {
+          dmg *= 2;
+          playCritSound();
+        }
+
+        enemy.hp -= dmg;
+        if (enemy.hp <= 0) {
+          defeatedList.push(enemy);
+        }
+      }
+
+      // Break any cracked walls that enemies were slammed into!
+      crackedWallsBroken.forEach(w => breakCrackedWall(w.x, w.y));
+
+      const survivingEnemies = workingEnemies.filter(e => e.hp > 0);
+      defeatedList.forEach(defeated => {
+        grantUltimateDefeatRewards(defeated, newLogs);
+      });
+
+      newLogs.unshift(
+        lang === 'en'
+          ? `🛡️ SANDRO KHEVSURIAN PHALANX! Shockwave blasted ${hitCount} invaders (${wallSlams} slammed into walls for +18 stun DMG!) & granted +10 DEF Shield (6 turns)!`
+          : `🛡️ სანდროს ხევსურული ფალანგა! დარტყმის ტალღამ მოიგერია ${hitCount} მტერი (${wallSlams} კედელს შეეჯახა +18 ზიანით და გაშეშებით!) +10 DEF ფარი (6 სვლა)!`
+      );
+
+      setEnemies(survivingEnemies);
+      enemiesRef.current = survivingEnemies;
+      setLog(prev => [...newLogs, ...prev]);
+
+      setTimeout(() => {
+        setExplosionPositions([]);
+        setActiveClassOverlay('NONE');
+        setIsAnimating(false);
+      }, 280);
+    }, 170);
+  }, [gameState, isAnimating, isBebiaActive, isSopoActive, isBossIntro, ultimateCharges, enemies, playerPosition, grid, playerStats.atk, khinkaliTurns, saperaviTurns, lang, playPhalanxSound, playCritSound, breakCrackedWall, grantUltimateDefeatRewards]);
+
+  // --- UNIFIED CLASS ULTIMATE DISPATCHER ---
+  const triggerClassUltimate = useCallback(() => {
+    switch (playerClass) {
+      case 'Fighter':
+        triggerSopoUltimate();
+        break;
+      case 'Rogue':
+        triggerIrinkaUltimate();
+        break;
+      case 'Mage':
+        triggerChristineUltimate();
+        break;
+      case 'Rene':
+        triggerReneUltimate();
+        break;
+      case 'Sandro':
+        triggerSandroUltimate();
+        break;
+      case 'Bebia':
+      default:
+        triggerBebiaUltimate();
+        break;
+    }
+  }, [playerClass, triggerSopoUltimate, triggerIrinkaUltimate, triggerChristineUltimate, triggerReneUltimate, triggerSandroUltimate, triggerBebiaUltimate]);
 
   // --- RETRO BOSS ENTRANCE SOUND (>2s dramatic intro) ---
   const playBossIntroSound = useCallback(() => {
@@ -3176,6 +3892,7 @@ export default function VaultRunner() {
     setEnemies(newEnemies);
     setGoldValues(newGoldValues);
     setPlayerPosition({ x: 1, y: 1 });
+    setSecretsRevealed(false);
 
     if (level === TOTAL_LEVELS) {
       triggerBossIntro();
@@ -3207,6 +3924,11 @@ export default function VaultRunner() {
     setShieldTurns(0);
     setKhinkaliTurns(0);
     setSaperaviTurns(0);
+    setArcaneTurns(0);
+    setEvasionTurns(0);
+    setPhalanxTurns(0);
+    setSecretsRevealed(false);
+    setActiveClassOverlay('NONE');
     setCurrentLevel(startingLevel);
     setGoldCollected(0);
     setMonstersKilled(0);
@@ -3245,22 +3967,62 @@ export default function VaultRunner() {
         return Math.max(0, prev - 1);
       });
     }
-  }, [shieldTurns, khinkaliTurns, saperaviTurns, t]);
+    if (arcaneTurns > 0) {
+      setArcaneTurns(prev => {
+        if (prev === 1) {
+          setLog(l => [t.arcaneExpiredLog, ...l]);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }
+    if (evasionTurns > 0) {
+      setEvasionTurns(prev => {
+        if (prev === 1) {
+          setLog(l => [t.evasionExpiredLog, ...l]);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }
+    if (phalanxTurns > 0) {
+      setPhalanxTurns(prev => {
+        if (prev === 1) {
+          setLog(l => [t.phalanxExpiredLog, ...l]);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }
+  }, [shieldTurns, khinkaliTurns, saperaviTurns, arcaneTurns, evasionTurns, phalanxTurns, t]);
 
   // --- ENEMY AI TURN ---
   const processEnemyTurns = useCallback((pX: number, pY: number, currentEnemiesList: Enemy[]) => {
     let currentHp = playerStats.hp;
     const nextLogs: string[] = [];
     const currentT = TRANSLATIONS[lang];
-    const effectiveDef = Math.max(0, playerStats.def + (shieldTurns > 0 ? 8 : 0) - (saperaviTurns > 0 ? 2 : 0));
+    const effectiveDef = Math.max(
+      0,
+      playerStats.def + (shieldTurns > 0 ? 8 : 0) + (phalanxTurns > 0 ? 10 : 0) - (saperaviTurns > 0 ? 2 : 0)
+    );
 
     const updatedEnemies = currentEnemiesList.map(enemy => {
+      // Blinded / Stunned enemies cannot move or attack
+      if (enemy.stunTurns && enemy.stunTurns > 0) {
+        return { ...enemy, stunTurns: enemy.stunTurns - 1 };
+      }
+
       const dx = pX - enemy.x;
       const dy = pY - enemy.y;
       const isAdjacent = Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && (dx !== 0 || dy !== 0);
 
       // 1. Melee attack if adjacent (either cardinally or diagonally)
       if (isAdjacent) {
+        if (evasionTurns > 0) {
+          playDodgeSound();
+          nextLogs.push(currentT.foxEvadeLog);
+          return enemy;
+        }
         const dmg = Math.max(1, enemy.atk - effectiveDef);
         currentHp = Math.max(0, currentHp - dmg);
         nextLogs.push(enemy.isBoss ? currentT.bossStrikeLog(dmg) : currentT.ambushLog(dmg));
@@ -3342,23 +4104,28 @@ export default function VaultRunner() {
     if (nextLogs.length > 0) {
       setLog(prev => [...nextLogs, ...prev]);
     }
-  }, [playerStats.hp, playerStats.def, shieldTurns, saperaviTurns, grid, lang]);
+  }, [playerStats.hp, playerStats.def, shieldTurns, phalanxTurns, saperaviTurns, evasionTurns, grid, lang, playDodgeSound]);
 
   // --- COMBAT RESOLUTION (Melee Collision) ---
   const resolveCombat = (index: number) => {
     const updatedEnemies = enemies.map(e => ({ ...e }));
     const target = updatedEnemies[index];
 
-    const effectiveAtk = playerStats.class === 'Bebia' ? 999 : playerStats.atk + (khinkaliTurns > 0 ? 8 : 0);
+    const effectiveAtk = playerStats.class === 'Bebia'
+      ? 999
+      : playerStats.atk + (khinkaliTurns > 0 ? 8 : 0) + (arcaneTurns > 0 ? 10 : 0);
     let playerDamage = Math.max(1, effectiveAtk - Math.floor(Math.random() * 4));
-    const isSupraCrit = saperaviTurns > 0 && Math.random() < 0.65;
-    if (isSupraCrit) {
+    const isFoxCrit = evasionTurns > 0;
+    const isSupraCrit = !isFoxCrit && saperaviTurns > 0 && Math.random() < 0.65;
+    if (isFoxCrit || isSupraCrit) {
       playerDamage *= 2;
       playCritSound();
     }
     target.hp -= playerDamage;
     let nextLog = [target.isBoss ? t.bossHitLog(playerDamage) : t.hitLog(playerDamage)];
-    if (isSupraCrit) {
+    if (isFoxCrit) {
+      nextLog.unshift(t.foxCritLog(playerDamage));
+    } else if (isSupraCrit) {
       nextLog.unshift(t.supraCritLog(playerDamage));
     }
 
@@ -3423,14 +4190,25 @@ export default function VaultRunner() {
         }));
       }
     } else {
-      const effectiveDef = Math.max(0, playerStats.def + (shieldTurns > 0 ? 8 : 0) - (saperaviTurns > 0 ? 2 : 0));
-      const enemyDamage = Math.max(1, target.atk - effectiveDef);
-      const newHp = Math.max(0, playerStats.hp - enemyDamage);
-      playerStats.hp = newHp;
-      nextLog.unshift(target.isBoss ? t.bossStrikeLog(enemyDamage) : t.enemyStrikeLog(enemyDamage));
+      if (target.stunTurns && target.stunTurns > 0) {
+        target.stunTurns = target.stunTurns - 1;
+        nextLog.unshift(t.enemyStunnedSkipLog);
+      } else if (evasionTurns > 0) {
+        playDodgeSound();
+        nextLog.unshift(t.foxEvadeLog);
+      } else {
+        const effectiveDef = Math.max(
+          0,
+          playerStats.def + (shieldTurns > 0 ? 8 : 0) + (phalanxTurns > 0 ? 10 : 0) - (saperaviTurns > 0 ? 2 : 0)
+        );
+        const enemyDamage = Math.max(1, target.atk - effectiveDef);
+        const newHp = Math.max(0, playerStats.hp - enemyDamage);
+        playerStats.hp = newHp;
+        nextLog.unshift(target.isBoss ? t.bossStrikeLog(enemyDamage) : t.enemyStrikeLog(enemyDamage));
 
-      if (newHp <= 0) {
-        setGameState('DEFEAT');
+        if (newHp <= 0) {
+          setGameState('DEFEAT');
+        }
       }
     }
 
@@ -3596,6 +4374,8 @@ export default function VaultRunner() {
 
     const isKhinkaliBoosted = khinkaliTurns > 0;
     const isSaperaviBoosted = saperaviTurns > 0;
+    const isArcaneBoosted = arcaneTurns > 0;
+    const isFoxCritBoosted = evasionTurns > 0;
     tickBuffs();
 
     setIsAnimating(true);
@@ -3709,9 +4489,11 @@ export default function VaultRunner() {
               : playerStats.class === 'Sandro'
               ? 0.85
               : 1.0;
-            const baseDamage = playerStats.class === 'Bebia' ? 999 : playerStats.atk + (isKhinkaliBoosted ? 8 : 0);
+            const baseDamage = playerStats.class === 'Bebia'
+              ? 999
+              : playerStats.atk + (isKhinkaliBoosted ? 8 : 0) + (isArcaneBoosted ? 10 : 0);
             let playerDamage = Math.max(1, Math.floor(baseDamage * damageModifier) - Math.floor(Math.random() * 4));
-            const isCrit1 = isSaperaviBoosted && Math.random() < 0.65;
+            const isCrit1 = isFoxCritBoosted || (isSaperaviBoosted && Math.random() < 0.65);
             if (isCrit1) {
               playerDamage *= 2;
               playCritSound();
@@ -3720,7 +4502,7 @@ export default function VaultRunner() {
             const currentWeaponName = getWeaponName(playerStats.class, lang);
             let nextLog = [t.fireWeaponLog(currentWeaponName, playerDamage)];
             if (isCrit1) {
-              nextLog.unshift(t.supraCritLog(playerDamage));
+              nextLog.unshift(isFoxCritBoosted ? t.foxCritLog(playerDamage) : t.supraCritLog(playerDamage));
             }
 
             const firstTargetSurvived = target.hp > 0;
@@ -3759,7 +4541,7 @@ export default function VaultRunner() {
                   setTimeout(() => {
                     setExplosionPositions([]);
                     let secondDmg = Math.max(1, Math.floor(baseDamage * damageModifier * 0.85) - Math.floor(Math.random() * 3));
-                    const isCrit2 = isSaperaviBoosted && Math.random() < 0.65;
+                    const isCrit2 = isFoxCritBoosted || (isSaperaviBoosted && Math.random() < 0.65);
                     if (isCrit2) {
                       secondDmg *= 2;
                       playCritSound();
@@ -3793,7 +4575,7 @@ export default function VaultRunner() {
       }
     };
     animate();
-  }, [gameState, playerStats.class, playerStats.atk, playerPosition, grid, enemies, hasLineOfSight, getBresenhamPath, processEnemyTurns, lang, isAnimating, isBebiaActive, isBossIntro, playLaserSound, playBebiaVoice, playCritSound, currentLevel, khinkaliTurns, saperaviTurns, tickBuffs, t]);
+  }, [gameState, playerStats.class, playerStats.atk, playerPosition, grid, enemies, hasLineOfSight, getBresenhamPath, processEnemyTurns, lang, isAnimating, isBebiaActive, isBossIntro, playLaserSound, playBebiaVoice, playCritSound, currentLevel, khinkaliTurns, saperaviTurns, arcaneTurns, evasionTurns, tickBuffs, t]);
 
   // --- RANGED ATTACK ON CRACKED SECRET WALL ---
   const handleRangedWallAttack = useCallback((targetX: number, targetY: number) => {
@@ -4000,13 +4782,13 @@ export default function VaultRunner() {
     if (x === playerPosition.x && y === playerPosition.y) {
       const pName = getClassName(playerStats.class, lang);
       const wName = getWeaponName(playerStats.class, lang);
-      const atkBuffEn = khinkaliTurns > 0 ? ` (+8 🥟 [${khinkaliTurns}t])` : '';
-      const atkBuffKa = khinkaliTurns > 0 ? ` (+8 🥟 [${khinkaliTurns}სვ])` : '';
-      const defBuffEn = `${shieldTurns > 0 ? ` (+8 🍇 [${shieldTurns}t])` : ''}${saperaviTurns > 0 ? ` (-2 🍷 [${saperaviTurns}t])` : ''}`;
-      const defBuffKa = `${shieldTurns > 0 ? ` (+8 🍇 [${shieldTurns}სვ])` : ''}${saperaviTurns > 0 ? ` (-2 🍷 [${saperaviTurns}სვ])` : ''}`;
-      const supraNoteEn = saperaviTurns > 0 ? ` | 🍷 65% 2x Crit` : '';
-      const supraNoteKa = saperaviTurns > 0 ? ` | 🍷 65% 2x კრიტი` : '';
-      const accentColor = saperaviTurns > 0 ? '#ff4081' : (khinkaliTurns > 0 ? '#ff9100' : (shieldTurns > 0 ? '#e040fb' : '#00e5ff'));
+      const atkBuffEn = `${khinkaliTurns > 0 ? ` (+8 🥟 [${khinkaliTurns}t])` : ''}${arcaneTurns > 0 ? ` (+10 📖 [${arcaneTurns}t])` : ''}`;
+      const atkBuffKa = `${khinkaliTurns > 0 ? ` (+8 🥟 [${khinkaliTurns}სვ])` : ''}${arcaneTurns > 0 ? ` (+10 📖 [${arcaneTurns}სვ])` : ''}`;
+      const defBuffEn = `${shieldTurns > 0 ? ` (+8 🍇 [${shieldTurns}t])` : ''}${phalanxTurns > 0 ? ` (+10 🛡️ [${phalanxTurns}t])` : ''}${saperaviTurns > 0 ? ` (-2 🍷 [${saperaviTurns}t])` : ''}`;
+      const defBuffKa = `${shieldTurns > 0 ? ` (+8 🍇 [${shieldTurns}სვ])` : ''}${phalanxTurns > 0 ? ` (+10 🛡️ [${phalanxTurns}სვ])` : ''}${saperaviTurns > 0 ? ` (-2 🍷 [${saperaviTurns}სვ])` : ''}`;
+      const supraNoteEn = `${evasionTurns > 0 ? ` | 🦊 Evade+Crit [${evasionTurns}t]` : ''}${saperaviTurns > 0 ? ` | 🍷 65% 2x Crit` : ''}`;
+      const supraNoteKa = `${evasionTurns > 0 ? ` | 🦊 აცილება+კრიტი [${evasionTurns}სვ]` : ''}${saperaviTurns > 0 ? ` | 🍷 65% 2x კრიტი` : ''}`;
+      const accentColor = evasionTurns > 0 ? '#e040fb' : (phalanxTurns > 0 ? '#ffd700' : (arcaneTurns > 0 ? '#00e5ff' : (saperaviTurns > 0 ? '#ff4081' : (khinkaliTurns > 0 ? '#ff9100' : (shieldTurns > 0 ? '#e040fb' : '#00e5ff')))));
       if (lang === 'en') {
         return {
           title: `${getClassEmoji(playerStats.class)} ${pName}`,
@@ -4031,21 +4813,23 @@ export default function VaultRunner() {
     if (enemy) {
       const glyph = getEnemyGlyph(currentLevel, enemy.id, enemy.isBoss);
       const enemyName = getEnemyName(currentLevel, lang, enemy.isBoss);
+      const stunNoteEn = enemy.stunTurns && enemy.stunTurns > 0 ? ` | 💫 Stunned (${enemy.stunTurns}t)` : '';
+      const stunNoteKa = enemy.stunTurns && enemy.stunTurns > 0 ? ` | 💫 გაშეშებული (${enemy.stunTurns}სვ)` : '';
       if (lang === 'en') {
         return {
           title: `${glyph} ${enemyName}`,
           subtitle: enemy.isBoss ? `Final Dungeon Master` : (currentLevel === TOTAL_LEVELS ? `Elite Minion` : `Invader`),
-          stats: `HP: ${enemy.hp}/${enemy.maxHp || enemy.hp} | ATK: ${enemy.atk}`,
+          stats: `HP: ${enemy.hp}/${enemy.maxHp || enemy.hp} | ATK: ${enemy.atk}${stunNoteEn}`,
           extra: enemy.isBoss ? `Defeat to unlock the exit portal!` : `Click or press Space/F to attack`,
-          accent: enemy.isBoss ? '#ff0055' : '#ff1744'
+          accent: enemy.stunTurns && enemy.stunTurns > 0 ? '#00e5ff' : (enemy.isBoss ? '#ff0055' : '#ff1744')
         };
       } else {
         return {
           title: `${glyph} ${enemyName}`,
           subtitle: enemy.isBoss ? `მთავარი ბოსი` : (currentLevel === TOTAL_LEVELS ? `ელიტური მცველი` : `დამპყრობელი`),
-          stats: `სიცოცხლე: ${enemy.hp}/${enemy.maxHp || enemy.hp} | შეტევა: ${enemy.atk}`,
+          stats: `სიცოცხლე: ${enemy.hp}/${enemy.maxHp || enemy.hp} | შეტევა: ${enemy.atk}${stunNoteKa}`,
           extra: enemy.isBoss ? `დაამარცხეთ გასასვლელის გასახსნელად!` : `დააჭირეთ ან გამოიყენეთ Space/F შეტევისთვის`,
-          accent: enemy.isBoss ? '#ff0055' : '#ff1744'
+          accent: enemy.stunTurns && enemy.stunTurns > 0 ? '#00e5ff' : (enemy.isBoss ? '#ff0055' : '#ff1744')
         };
       }
     }
@@ -4124,14 +4908,19 @@ export default function VaultRunner() {
     }
 
     if (cell === 'U') {
-      const isSopo = playerStats.class === 'Fighter';
-      const isBebia = playerStats.class === 'Bebia';
-      const uIcon = isSopo ? '💍' : (isBebia ? '🇬🇪' : '⚡');
-      const uTitle = isSopo 
+      const cls = playerStats.class;
+      const uIcon = cls === 'Fighter' ? '💍' : cls === 'Rogue' ? '📸' : cls === 'Mage' ? '📖' : cls === 'Rene' ? '🦊' : cls === 'Sandro' ? '🛡️' : '🇬🇪';
+      const uTitle = cls === 'Fighter'
         ? (lang === 'en' ? 'Proposal Ring Scroll' : 'ნიშნობის ბეჭედი')
-        : isBebia
-        ? (lang === 'en' ? 'Supra Blessing Scroll' : 'სუფრის ლოცვა-კურთხევა')
-        : (lang === 'en' ? 'Ultimate Power Scroll' : 'ულტიმატუმის გრაგნილი');
+        : cls === 'Rogue'
+        ? (lang === 'en' ? 'Camera Flash Charge' : 'კამერის ფლეშის დამუხტვა')
+        : cls === 'Mage'
+        ? (lang === 'en' ? 'Chapter Storm Tome' : 'თავების ქარიშხლის ტომი')
+        : cls === 'Rene'
+        ? (lang === 'en' ? 'Fox Dash Charm' : 'მელიის ნახტომის ამულეტი')
+        : cls === 'Sandro'
+        ? (lang === 'en' ? 'Khevsurian Phalanx Crest' : 'ხევსურული ფალანგის ნიშანი')
+        : (lang === 'en' ? 'Supra Blessing Scroll' : 'სუფრის ლოცვა-კურთხევა');
       const uSubtitle = lang === 'en' ? '+1 Ultimate Charge' : '+1 ულტიმატუმის დამუხტვა';
       const uStats = lang === 'en' ? 'Unlocks Special Class Ultimate' : 'ხსნის სპეციალურ კლასის ულტიმატუმს';
       const uExtra = lang === 'en' ? 'Step on to collect or use Auto-Collect (C)' : 'გაიარეთ ასაღებად ან გამოიყენეთ Auto-Collect (C)';
@@ -4263,7 +5052,7 @@ export default function VaultRunner() {
     }
 
     return null;
-  }, [playerPosition, playerStats, lang, shieldTurns, khinkaliTurns, saperaviTurns, enemies, currentLevel, dominickPosition, grid, t, goldValues, isSecretRoom]);
+  }, [playerPosition, playerStats, lang, shieldTurns, khinkaliTurns, saperaviTurns, arcaneTurns, evasionTurns, phalanxTurns, enemies, currentLevel, dominickPosition, grid, t, goldValues, isSecretRoom]);
 
   // Keyboard navigation mappings
   useEffect(() => {
@@ -4310,17 +5099,77 @@ export default function VaultRunner() {
         case 'f':          case 'F': case ' ': e.preventDefault(); fireAtNearest(); break;
         case 'b':          case 'B': case 'u': case 'U': case 'g': case 'G': case 'p': case 'P':
           e.preventDefault();
-          if (playerStats.class === 'Fighter') triggerSopoUltimate();
-          else triggerBebiaUltimate();
+          triggerClassUltimate();
           break;
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [playerPosition, gameState, enemies, grid, playerStats, fireAtNearest, isAnimating, isBebiaActive, isSopoActive, ultimatePhase, isBossIntro, isAutoCollecting, triggerBebiaUltimate, triggerSopoUltimate, triggerAutoCollectGold, stopAutoCollect, dismissSopoProposal]);
+  }, [playerPosition, gameState, enemies, grid, playerStats, fireAtNearest, isAnimating, isBebiaActive, isSopoActive, ultimatePhase, isBossIntro, isAutoCollecting, triggerClassUltimate, triggerAutoCollectGold, stopAutoCollect, dismissSopoProposal]);
 
-  // Weapon meta calculations
+  // Weapon & Ultimate meta calculations
   const weaponName = getWeaponName(playerStats.class, lang);
+  const hasSecretsOnFloor = grid.some(row => row.some(cell => cell === 'W' || cell === 'R'));
+  const ultimateUI = (() => {
+    switch (playerClass) {
+      case 'Fighter':
+        return {
+          label: isSopoActive ? t.sopoActive : `${t.sopoUltimate} (x${ultimateCharges})`,
+          mobileIcon: '💍',
+          color: '#ff69b4',
+          glow: 'rgba(255,105,180,0.35)',
+          isActive: isSopoActive,
+          canUse: enemies.length > 0,
+        };
+      case 'Rogue':
+        return {
+          label: activeClassOverlay === 'CAMERA_FLASH' ? t.irinkaActive : `${t.irinkaUltimate} (x${ultimateCharges})`,
+          mobileIcon: '📸',
+          color: '#ffee58',
+          glow: 'rgba(255,238,88,0.35)',
+          isActive: activeClassOverlay === 'CAMERA_FLASH',
+          canUse: enemies.length > 0 || hasSecretsOnFloor,
+        };
+      case 'Mage':
+        return {
+          label: activeClassOverlay === 'CHAPTER_STORM' ? t.christineActive : `${t.christineUltimate} (x${ultimateCharges})`,
+          mobileIcon: '📖',
+          color: '#00e5ff',
+          glow: 'rgba(0,229,255,0.35)',
+          isActive: activeClassOverlay === 'CHAPTER_STORM',
+          canUse: enemies.length > 0,
+        };
+      case 'Rene':
+        return {
+          label: activeClassOverlay === 'FOX_DASH' ? t.reneActive : `${t.reneUltimate} (x${ultimateCharges})`,
+          mobileIcon: '🦊',
+          color: '#e040fb',
+          glow: 'rgba(224,64,251,0.35)',
+          isActive: activeClassOverlay === 'FOX_DASH',
+          canUse: enemies.length > 0,
+        };
+      case 'Sandro':
+        return {
+          label: activeClassOverlay === 'PHALANX' ? t.sandroActive : `${t.sandroUltimate} (x${ultimateCharges})`,
+          mobileIcon: '🛡️',
+          color: '#ffd700',
+          glow: 'rgba(255,215,0,0.35)',
+          isActive: activeClassOverlay === 'PHALANX',
+          canUse: enemies.length > 0,
+        };
+      case 'Bebia':
+      default:
+        return {
+          label: isBebiaActive ? t.bebiaActive : `${t.bebiaUltimate} (x${ultimateCharges})`,
+          mobileIcon: '🇬🇪',
+          color: '#00e5ff',
+          glow: 'rgba(0,229,255,0.35)',
+          isActive: isBebiaActive,
+          canUse: enemies.length > 0,
+        };
+    }
+  })();
+  const isUltimateDisabled = ultimateUI.isActive || isAnimating || !ultimateUI.canUse || isBossIntro || ultimateCharges === 0;
 
   // --- RENDERING VIEWS ---
   if (gameState === 'START') {
@@ -5177,6 +6026,21 @@ export default function VaultRunner() {
               🍷 {lang === 'en' ? 'Supra' : 'სუფრა'}: {saperaviTurns} (65% Crit)
             </span>
           )}
+          {arcaneTurns > 0 && (
+            <span style={{ backgroundColor: 'rgba(0, 229, 255, 0.2)', border: '1px solid #00e5ff', borderRadius: '4px', padding: '1px 5px', color: '#00e5ff', fontWeight: 'bold' }}>
+              📖 {lang === 'en' ? 'Storm' : 'ქარიშხალი'}: {arcaneTurns} (+10 {t.atk})
+            </span>
+          )}
+          {evasionTurns > 0 && (
+            <span style={{ backgroundColor: 'rgba(224, 64, 251, 0.2)', border: '1px solid #e040fb', borderRadius: '4px', padding: '1px 5px', color: '#e040fb', fontWeight: 'bold' }}>
+              🦊 {lang === 'en' ? 'Fox' : 'მელია'}: {evasionTurns} (Evade+Crit)
+            </span>
+          )}
+          {phalanxTurns > 0 && (
+            <span style={{ backgroundColor: 'rgba(255, 215, 0, 0.2)', border: '1px solid #ffd700', borderRadius: '4px', padding: '1px 5px', color: '#ffd700', fontWeight: 'bold' }}>
+              🛡️ {lang === 'en' ? 'Phalanx' : 'ფალანგა'}: {phalanxTurns} (+10 {t.def})
+            </span>
+          )}
           <span>
             {t.score}: <strong style={{ color: '#ffd700' }}>{score}</strong>
             {highScores.allTimeHighScore > 0 && (
@@ -5233,11 +6097,21 @@ export default function VaultRunner() {
             <span style={{ marginLeft: '4px', color: '#ff9100', fontWeight: 'bold' }}>
               (+8 🥟)
             </span>
+          )}
+          {arcaneTurns > 0 && (
+            <span style={{ marginLeft: '4px', color: '#00e5ff', fontWeight: 'bold' }}>
+              (+10 📖)
+            </span>
           )}{' '}
           | {t.def}: <strong>{playerStats.def}</strong>
           {shieldTurns > 0 && (
             <span style={{ marginLeft: '4px', color: '#e040fb', fontWeight: 'bold' }}>
               (+8 🍇)
+            </span>
+          )}
+          {phalanxTurns > 0 && (
+            <span style={{ marginLeft: '4px', color: '#ffd700', fontWeight: 'bold' }}>
+              (+10 🛡️)
             </span>
           )}
           {saperaviTurns > 0 && (
@@ -5288,6 +6162,48 @@ export default function VaultRunner() {
             🍷 {lang === 'en' ? `Supra Boost: ${saperaviTurns} turns (65% 2x Crit, -2 DEF)` : `სუფრის ძალა: ${saperaviTurns} სვლა (65% 2x კრიტი, -2 DEF)`}
           </div>
         )}
+        {arcaneTurns > 0 && (
+          <div style={{
+            backgroundColor: 'rgba(0, 229, 255, 0.15)',
+            border: '1px solid #00e5ff',
+            borderRadius: '4px',
+            padding: '3px 6px',
+            margin: '3px 0',
+            color: '#00e5ff',
+            fontSize: '11px',
+            fontWeight: 'bold'
+          }}>
+            📖 {lang === 'en' ? `Chapter Storm: ${arcaneTurns} turns (+10 ATK)` : `თავების ქარიშხალი: ${arcaneTurns} სვლა (+10 ATK)`}
+          </div>
+        )}
+        {evasionTurns > 0 && (
+          <div style={{
+            backgroundColor: 'rgba(224, 64, 251, 0.15)',
+            border: '1px solid #e040fb',
+            borderRadius: '4px',
+            padding: '3px 6px',
+            margin: '3px 0',
+            color: '#e040fb',
+            fontSize: '11px',
+            fontWeight: 'bold'
+          }}>
+            🦊 {lang === 'en' ? `Fox Dash: ${evasionTurns} turns (Evade & 100% Crit)` : `მელიის ნახტომი: ${evasionTurns} სვლა (აცილება და 100% კრიტი)`}
+          </div>
+        )}
+        {phalanxTurns > 0 && (
+          <div style={{
+            backgroundColor: 'rgba(255, 215, 0, 0.15)',
+            border: '1px solid #ffd700',
+            borderRadius: '4px',
+            padding: '3px 6px',
+            margin: '3px 0',
+            color: '#ffd700',
+            fontSize: '11px',
+            fontWeight: 'bold'
+          }}>
+            🛡️ {lang === 'en' ? `Khevsurian Phalanx: ${phalanxTurns} turns (+10 DEF)` : `ხევსურული ფალანგა: ${phalanxTurns} სვლა (+10 DEF)`}
+          </div>
+        )}
         <p style={{ margin: '2px 0', fontSize: '13px' }}>
           {t.weapon}: <strong>{weaponName}</strong> ({t.range}: {t.infinity})
         </p>
@@ -5311,31 +6227,29 @@ export default function VaultRunner() {
         {/* Buttons Action Panel */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%', marginTop: '2px' }}>
           <button
-            onClick={playerClass === 'Fighter' ? triggerSopoUltimate : triggerBebiaUltimate}
-            disabled={(playerClass === 'Fighter' ? isSopoActive : isBebiaActive) || enemies.length === 0 || isBossIntro || ultimateCharges === 0}
+            onClick={triggerClassUltimate}
+            disabled={isUltimateDisabled}
             className="bebia-ultimate-btn"
             style={{
               padding: '8px 12px',
               fontSize: '13px',
-              backgroundColor: (playerClass === 'Fighter' ? isSopoActive : isBebiaActive) ? '#ff1744' : '#111',
-              color: (playerClass === 'Fighter' ? isSopoActive : isBebiaActive) ? '#fff' : (playerClass === 'Fighter' ? '#ff69b4' : '#00e5ff'),
-              border: playerClass === 'Fighter' ? '2px solid #ff69b4' : '2px solid #00e5ff',
+              backgroundColor: ultimateUI.isActive ? '#ff1744' : '#111',
+              color: ultimateUI.isActive ? '#fff' : ultimateUI.color,
+              border: `2px solid ${ultimateUI.color}`,
               borderRadius: '6px',
-              cursor: ((playerClass === 'Fighter' ? isSopoActive : isBebiaActive) || enemies.length === 0 || isBossIntro || ultimateCharges === 0) ? 'not-allowed' : 'pointer',
+              cursor: isUltimateDisabled ? 'not-allowed' : 'pointer',
               fontWeight: 'bold',
               width: '100%',
               textAlign: 'center',
-              boxShadow: playerClass === 'Fighter' ? '0 0 10px rgba(255,105,180,0.3)' : '0 0 10px rgba(0,229,255,0.3)',
-              animation: ((playerClass === 'Fighter' ? isSopoActive : isBebiaActive) || enemies.length === 0 || isBossIntro || ultimateCharges === 0) ? 'none' : 'pulsate 2s infinite',
-              opacity: (enemies.length === 0 || isBossIntro || ultimateCharges === 0) ? 0.45 : 1,
+              boxShadow: `0 0 10px ${ultimateUI.glow}`,
+              animation: isUltimateDisabled ? 'none' : 'pulsate 2s infinite',
+              opacity: (!ultimateUI.canUse || isBossIntro || ultimateCharges === 0) ? 0.45 : 1,
               transition: 'all 0.3s ease',
               fontFamily: GEORGIAN_MONO_FONT,
               margin: 0,
             }}
           >
-            {playerClass === 'Fighter' 
-              ? (isSopoActive ? t.sopoActive : `${t.sopoUltimate} (x${ultimateCharges})`) 
-              : (isBebiaActive ? t.bebiaActive : `${t.bebiaUltimate} (x${ultimateCharges})`)}
+            {ultimateUI.label}
           </button>
 
           {playerClass === 'Fighter' && (
@@ -5489,6 +6403,26 @@ export default function VaultRunner() {
             </div>
           );
         })()}
+
+        {activeClassOverlay !== 'NONE' && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              zIndex: 180,
+              background:
+                activeClassOverlay === 'CAMERA_FLASH'
+                  ? 'radial-gradient(circle, rgba(255, 255, 245, 0.85) 0%, rgba(255, 238, 88, 0.45) 70%, rgba(255, 255, 255, 0.2) 100%)'
+                  : activeClassOverlay === 'CHAPTER_STORM'
+                  ? 'radial-gradient(circle, rgba(0, 229, 255, 0.28) 0%, rgba(124, 77, 255, 0.18) 100%)'
+                  : activeClassOverlay === 'FOX_DASH'
+                  ? 'radial-gradient(circle, rgba(224, 64, 251, 0.28) 0%, rgba(18, 0, 28, 0.2) 100%)'
+                  : 'radial-gradient(circle, rgba(255, 215, 0, 0.32) 0%, rgba(255, 145, 0, 0.16) 100%)',
+              transition: 'opacity 0.25s ease-out',
+            }}
+          />
+        )}
 
         {(isBebiaActive || isSopoActive) && (
           <>
@@ -5724,6 +6658,10 @@ export default function VaultRunner() {
           shieldTurns={shieldTurns}
           khinkaliTurns={khinkaliTurns}
           saperaviTurns={saperaviTurns}
+          arcaneTurns={arcaneTurns}
+          evasionTurns={evasionTurns}
+          phalanxTurns={phalanxTurns}
+          secretsRevealed={secretsRevealed}
           enemies={enemies}
           projectilePath={projectilePath}
           projectileColor={projectileColor}
@@ -5798,31 +6736,31 @@ export default function VaultRunner() {
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
           <button 
-            onTouchStart={(e) => { e.preventDefault(); if (playerClass === 'Fighter') triggerSopoUltimate(); else triggerBebiaUltimate(); }}
-            onClick={(e) => { e.preventDefault(); if (playerClass === 'Fighter') triggerSopoUltimate(); else triggerBebiaUltimate(); }}
-            disabled={(playerClass === 'Fighter' ? isSopoActive : isBebiaActive) || enemies.length === 0 || isBossIntro || ultimateCharges === 0}
+            onTouchStart={(e) => { e.preventDefault(); triggerClassUltimate(); }}
+            onClick={(e) => { e.preventDefault(); triggerClassUltimate(); }}
+            disabled={isUltimateDisabled}
             style={{
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              backgroundColor: (playerClass === 'Fighter' ? isSopoActive : isBebiaActive) ? '#ff1744' : '#111',
-              border: playerClass === 'Fighter' ? '2px solid #ff69b4' : '2px solid #00e5ff',
-              color: (playerClass === 'Fighter' ? isSopoActive : isBebiaActive) ? '#fff' : (playerClass === 'Fighter' ? '#ff69b4' : '#00e5ff'),
+              backgroundColor: ultimateUI.isActive ? '#ff1744' : '#111',
+              border: `2px solid ${ultimateUI.color}`,
+              color: ultimateUI.isActive ? '#fff' : ultimateUI.color,
               fontSize: '11px',
               fontWeight: 'bold',
-              boxShadow: (playerClass === 'Fighter' ? isSopoActive : isBebiaActive) ? '0 0 15px #ff1744' : (playerClass === 'Fighter' ? '0 0 8px rgba(255,105,180,0.4)' : '0 0 8px rgba(0,229,255,0.4)'),
+              boxShadow: ultimateUI.isActive ? '0 0 15px #ff1744' : `0 0 8px ${ultimateUI.glow}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               touchAction: 'none',
               userSelect: 'none',
-              cursor: ((playerClass === 'Fighter' ? isSopoActive : isBebiaActive) || enemies.length === 0 || isBossIntro || ultimateCharges === 0) ? 'not-allowed' : 'pointer',
+              cursor: isUltimateDisabled ? 'not-allowed' : 'pointer',
               fontFamily: GEORGIAN_MONO_FONT,
-              opacity: (enemies.length === 0 || isBossIntro || ultimateCharges === 0) ? 0.45 : 1,
-              animation: ((playerClass === 'Fighter' ? isSopoActive : isBebiaActive) || enemies.length === 0 || isBossIntro || ultimateCharges === 0) ? 'none' : 'pulsate 2s infinite',
+              opacity: (!ultimateUI.canUse || isBossIntro || ultimateCharges === 0) ? 0.45 : 1,
+              animation: isUltimateDisabled ? 'none' : 'pulsate 2s infinite',
             }}
           >
-            {playerClass === 'Fighter' ? `💍 (x${ultimateCharges})` : `🇬🇪 (x${ultimateCharges})`}
+            {`${ultimateUI.mobileIcon} (x${ultimateCharges})`}
           </button>
           <span style={{ fontSize: '10px', color: '#666', fontFamily: GEORGIAN_MONO_FONT }}>{playerClass === 'Fighter' ? 'Sopo' : getClassName(playerClass, lang)}</span>
         </div>
@@ -6139,8 +7077,13 @@ interface GameCellProps {
   shieldActive: boolean;
   khinkaliActive: boolean;
   saperaviActive: boolean;
+  arcaneActive: boolean;
+  evasionActive: boolean;
+  phalanxActive: boolean;
+  secretsRevealed: boolean;
   enemyId?: string;
   enemyIsBoss?: boolean;
+  enemyStunTurns?: number;
   bossEntrancePhase: 'NONE' | 'SUMMONING' | 'METEOR_SLAM' | 'ROAR';
   isBossSurrounding: boolean;
   isRunner: boolean;
@@ -6169,8 +7112,13 @@ const GameCell = React.memo(function GameCell({
   shieldActive,
   khinkaliActive,
   saperaviActive,
+  arcaneActive,
+  evasionActive,
+  phalanxActive,
+  secretsRevealed,
   enemyId,
   enemyIsBoss,
+  enemyStunTurns,
   bossEntrancePhase,
   isBossSurrounding,
   isRunner,
@@ -6327,7 +7275,7 @@ const GameCell = React.memo(function GameCell({
     cursor = 'pointer';
     bg = 'rgba(213, 0, 87, 0.18)';
   } else if (cell === 'U') {
-    glyph = playerClass === 'Fighter' ? '💍' : (playerClass === 'Bebia' ? '🇬🇪' : '⚡');
+    glyph = playerClass === 'Fighter' ? '💍' : playerClass === 'Rogue' ? '📸' : playerClass === 'Mage' ? '📖' : playerClass === 'Rene' ? '🦊' : playerClass === 'Sandro' ? '🛡️' : '🇬🇪';
     color = '#ffd700';
     cursor = 'pointer';
     bg = 'rgba(255, 215, 0, 0.18)';
@@ -6335,7 +7283,9 @@ const GameCell = React.memo(function GameCell({
     glyph = <span className="cracked-wall-sprite">🧱</span>;
     color = '#ffb74d';
     cursor = 'pointer';
-    bg = 'radial-gradient(circle, rgba(255, 183, 77, 0.25) 0%, rgba(30, 20, 10, 0.95) 100%)';
+    bg = secretsRevealed
+      ? 'radial-gradient(circle, rgba(255, 238, 88, 0.55) 0%, rgba(255, 145, 0, 0.35) 100%)'
+      : 'radial-gradient(circle, rgba(255, 183, 77, 0.25) 0%, rgba(30, 20, 10, 0.95) 100%)';
   } else if (cell === '#') {
     color = '#888';
   } else {
@@ -6365,7 +7315,25 @@ const GameCell = React.memo(function GameCell({
   }
 
   const playerBuffStyle: React.CSSProperties | undefined = isPlayer
-    ? (saperaviActive
+    ? (evasionActive
+        ? {
+            boxShadow: '0 0 12px 3px rgba(224, 64, 251, 0.95)',
+            border: '1px solid #e040fb',
+            borderRadius: '3px',
+          }
+        : phalanxActive
+        ? {
+            boxShadow: '0 0 12px 3px rgba(255, 215, 0, 0.95)',
+            border: '1px solid #ffd700',
+            borderRadius: '3px',
+          }
+        : arcaneActive
+        ? {
+            boxShadow: '0 0 12px 3px rgba(0, 229, 255, 0.95)',
+            border: '1px solid #00e5ff',
+            borderRadius: '3px',
+          }
+        : saperaviActive
         ? {
             boxShadow: '0 0 11px 3px rgba(255, 64, 129, 0.85)',
             border: '1px solid #ff4081',
@@ -6385,6 +7353,19 @@ const GameCell = React.memo(function GameCell({
           }
         : undefined)
     : undefined;
+
+  const stunnedEnemyStyle: React.CSSProperties | undefined = Boolean(enemyId && enemyStunTurns && enemyStunTurns > 0) ? {
+    boxShadow: '0 0 12px 3px rgba(0, 229, 255, 0.85)',
+    border: '1px solid #80d8ff',
+    borderRadius: '4px',
+  } : undefined;
+
+  const revealedSecretStyle: React.CSSProperties | undefined = (secretsRevealed && (cell === 'W' || cell === 'R')) ? {
+    boxShadow: '0 0 18px 5px rgba(255, 238, 88, 0.95)',
+    border: '2px solid #ffffff',
+    borderRadius: '4px',
+    zIndex: 35,
+  } : undefined;
 
   const isUltimateTile = cell === 'U';
   const ultimateTileStyle: React.CSSProperties | undefined = isUltimateTile ? {
@@ -6425,11 +7406,28 @@ const GameCell = React.memo(function GameCell({
         backgroundColor: bg,
         position: 'relative',
         ...playerBuffStyle,
+        ...stunnedEnemyStyle,
+        ...revealedSecretStyle,
         ...ultimateTileStyle,
         ...bossCellExtraStyle,
       }}
     >
       {glyph}
+      {Boolean(enemyId && enemyStunTurns && enemyStunTurns > 0) && (
+        <span
+          style={{
+            position: 'absolute',
+            top: '-4px',
+            right: '-3px',
+            fontSize: '10px',
+            lineHeight: 1,
+            pointerEvents: 'none',
+            filter: 'drop-shadow(0 0 3px #00e5ff)',
+          }}
+        >
+          💫
+        </span>
+      )}
       {isHovered && tooltipInfo && (() => {
         const isTopRow = y <= 2;
         const isLeftEdge = x <= 2;
@@ -6492,6 +7490,10 @@ interface GameBoardProps {
   shieldTurns: number;
   khinkaliTurns: number;
   saperaviTurns: number;
+  arcaneTurns: number;
+  evasionTurns: number;
+  phalanxTurns: number;
+  secretsRevealed: boolean;
   enemies: Enemy[];
   projectilePath: Position[];
   projectileColor: string;
@@ -6520,6 +7522,10 @@ const GameBoard = React.memo(function GameBoard({
   shieldTurns,
   khinkaliTurns,
   saperaviTurns,
+  arcaneTurns,
+  evasionTurns,
+  phalanxTurns,
+  secretsRevealed,
   enemies,
   projectilePath,
   projectileColor,
@@ -6642,8 +7648,13 @@ const GameBoard = React.memo(function GameBoard({
                 shieldActive={shieldTurns > 0}
                 khinkaliActive={khinkaliTurns > 0}
                 saperaviActive={saperaviTurns > 0}
+                arcaneActive={arcaneTurns > 0}
+                evasionActive={evasionTurns > 0}
+                phalanxActive={phalanxTurns > 0}
+                secretsRevealed={secretsRevealed}
                 enemyId={enemy?.id}
                 enemyIsBoss={enemy?.isBoss}
+                enemyStunTurns={enemy?.stunTurns}
                 bossEntrancePhase={bossEntrancePhase}
                 isBossSurrounding={isBossSurrounding}
                 isRunner={Boolean(bebiaRunnerPos && bebiaRunnerPos.x === x && bebiaRunnerPos.y === y)}
