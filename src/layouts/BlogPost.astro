@@ -62,6 +62,7 @@ const {
 			max-width: 100%;
 			margin: auto;
 			padding: 1em;
+			box-sizing: border-box;
 			color: rgb(var(--gray-dark));
 		}
 
@@ -201,6 +202,44 @@ const {
 		}
 		.last-updated-on {
 			font-style: italic;
+		}
+
+		@media (max-width: 900px) {
+			.hero-image img,
+			.hero-image :global(img) {
+				max-width: 80%;
+			}
+			.prose {
+				width: 92%;
+				padding: 0.75em;
+			}
+		}
+
+		@media (max-width: 720px) {
+			.hero-image img,
+			.hero-image :global(img) {
+				width: 100%;
+				max-width: 100%;
+				border-radius: 10px;
+			}
+			.prose {
+				width: 100%;
+				padding: 0.5rem 0;
+			}
+			.title {
+				padding: 0.5em 0;
+			}
+			.title h1 {
+				font-size: clamp(1.75rem, 7vw, 2.35rem);
+				line-height: 1.15;
+			}
+			.prose :global(pre) {
+				padding: 2.6rem 1rem 1rem 1rem;
+			}
+			.prose :global(ul),
+			.prose :global(ol) {
+				padding-left: 1.35rem;
+			}
 		}
 	</style>
 
