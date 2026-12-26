@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-26T17:53:08.935Z",
+    "status": "Service Change",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are running via <R> between Canal St and DeKalb Av."
+    ]
+  },
+  {
     "date": "2026-12-25T19:07:14.073Z",
     "status": "Delays",
     "details": [
@@ -207,13 +214,6 @@
     "status": "Service Change",
     "details": [
       "Northbound: Some 96 St-bound trains are skipping Neck Rd, and Avenue U."
-    ]
-  },
-  {
-    "date": "2026-11-20T20:53:39.394Z",
-    "status": "Delays",
-    "details": [
-      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times at 96 St (up to 13 mins, normally every 11 mins)."
     ]
   }
 ]

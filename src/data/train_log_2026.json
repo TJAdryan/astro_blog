@@ -2303,5 +2303,12 @@
     "details": [
       "Northbound: 96 St-bound trains are having longer wait times between Neck Rd and 34 St - Herald Sq (up to 12 mins, normally every 8 mins)."
     ]
+  },
+  {
+    "date": "2026-12-26T17:53:08.935Z",
+    "status": "Service Change",
+    "details": [
+      "Southbound: Coney Island - Stillwell Av-bound trains are running via <R> between Canal St and DeKalb Av."
+    ]
   }
 ]
