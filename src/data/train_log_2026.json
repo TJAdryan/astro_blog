@@ -2317,5 +2317,13 @@
     "details": [
       "Southbound: Coney Island - Stillwell Av-bound trains are running via <R> between Canal St and DeKalb Av."
     ]
+  },
+  {
+    "date": "2026-12-28T23:06:05.066Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times between Canal St and DeKalb Av (up to 12 mins, normally every 9 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Ocean Pkwy (up to 12 mins, normally every 9 mins)."
+    ]
   }
 ]
