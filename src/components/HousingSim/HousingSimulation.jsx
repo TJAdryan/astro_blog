@@ -173,11 +173,12 @@ export default function HousingSimulation() {
     switch (sortType) {
       case 'color':
         return sortedHouses.sort((a, b) => {
-          // Color order: green (OwnerOccupied), dark blue (LTR-Occupied), light blue (LTR-Vacant), purple (STR)
+          // Color order: green (OwnerOccupied), dark blue (LTR-Occupied), light blue (LTR-Vacant), purple (STR), yellow (Unsold)
           const getColorOrder = (home) => {
             if (home.status === 'OwnerOccupied') return 0;
             if (home.usage === 'LongTermRental' && home.status === 'Occupied') return 1;
             if (home.usage === 'LongTermRental' && home.status === 'Vacant') return 2;
+            if (home.status === 'Unsold' || home.status === 'UnsoldNew') return 4;
             if (home.usage === 'ShortTermRental') return 3;
             return 4;
           };
@@ -235,7 +236,6 @@ export default function HousingSimulation() {
   const [displayData, setDisplayData] = useState({});
 
   // --- Refs ---
-  const unsoldInventory = useRef([]);
   const marketResults = useRef({});
   const initialStats = useRef({});
   const nextSeekerId = useRef(0);
@@ -289,7 +289,9 @@ export default function HousingSimulation() {
 
     const housedPopulation = stock.filter(h => 
       h.usage !== 'ShortTermRental' && 
-      (h.status === 'OwnerOccupied' || h.status === 'Occupied')
+      (h.status === 'OwnerOccupied' ||
+        h.status === 'Occupied' ||
+        (h.status === 'Unsold' && (h.priorStatus === 'OwnerOccupied' || h.priorStatus === 'Occupied')))
     ).length;
     const totalPopulation = housedPopulation + seekers.length;
     // Calculate affordability based on lowest-priced available homes (using live mortgage rate)
@@ -335,7 +337,6 @@ export default function HousingSimulation() {
 
   // --- Core Simulation Logic ---
   const setupSimulation = useCallback(() => {
-    unsoldInventory.current = [];
     nextSeekerId.current = 0;
     nextHomeId.current = HOMES_TOTAL;
     seededRandom.current = createSeededRandom(INITIAL_SEED);
@@ -568,15 +569,16 @@ export default function HousingSimulation() {
         setCollapseTriggered(false);
     
     } else {
-      unsoldInventory.current.forEach(home => {
-        home.price *= 0.95;
-      });
-
       cumulativeIncomeGrowth.current *= (1 + INCOME_GROWTH_RATE);
       newSeekerPool.forEach(seeker => { seeker.income *= (1 + INCOME_GROWTH_RATE); });
       newStock.forEach(home => { if(home.ownerIncome) home.ownerIncome *= (1 + INCOME_GROWTH_RATE); });
       
-      const housedPopulation = newStock.filter(h => h.status !== 'Vacant' && h.usage !== 'ShortTermRental').length;
+      const housedPopulation = newStock.filter(h =>
+        h.usage !== 'ShortTermRental' &&
+        (h.status === 'OwnerOccupied' ||
+          h.status === 'Occupied' ||
+          (h.status === 'Unsold' && (h.priorStatus === 'OwnerOccupied' || h.priorStatus === 'Occupied')))
+      ).length;
       const newEntrantCount = Math.floor((housedPopulation + newSeekerPool.length) * POPULATION_GROWTH_RATE);
 
       for (let i = 0; i < newEntrantCount; i++) {
@@ -613,7 +615,6 @@ export default function HousingSimulation() {
 
       // Combine new listings with existing unsold inventory
       const allForSale = [...newListings, ...unsoldHomes];
-      unsoldInventory.current = [];
 
       newStock.forEach(home => {
         if (home.ownerType !== 'homeowner' && home.usage === 'LongTermRental' && home.status === 'Occupied' && seededRandom.current() < RENTAL_TURNOVER_RATE) {
@@ -635,12 +636,6 @@ export default function HousingSimulation() {
       
       const sellProperty = (home, medianPrice, isProtectedSale = false) => {
         const originalOwnerType = home.ownerType;
-        if (originalOwnerType === 'landlord') {
-          if (typeof home.originalPrice === 'number') {
-            totalLandlordReturn.current += (home.price - home.originalPrice) + (home.cumulativeRent || 0);
-            totalLandlordCapital.current -= home.originalPrice;
-          }
-        }
         // First, determine who can afford the home under current mortgage rate (or cash-capable bypass)
         const affordableSeekers = newSeekerPool.filter(s => canSeekerAffordHome(s, home.price, mortgageRate));
         
@@ -685,11 +680,18 @@ export default function HousingSimulation() {
         }
         // If we get here and no winner determined, we can't process the sale
         else {
-          return;
+          return false;
         }
 
         const processWinner = (type) => {
-          const wasOccupiedRental = home.ownerType !== 'homeowner' && home.status === 'Occupied';
+          if (originalOwnerType === 'landlord' && typeof home.originalPrice === 'number') {
+            totalLandlordReturn.current += (home.price - home.originalPrice) + (home.cumulativeRent || 0);
+            totalLandlordCapital.current -= home.originalPrice;
+          }
+          const wasOccupiedRental =
+            home.ownerType !== 'homeowner' &&
+            (home.status === 'Occupied' || (home.status === 'Unsold' && home.priorStatus === 'Occupied'));
+          home.priorStatus = undefined;
           if (type === 'seeker') {
             const buyer = affordableSeekers.sort((a,b) => b.income - a.income)[0];
             home.ownerType = 'homeowner';
@@ -748,18 +750,18 @@ export default function HousingSimulation() {
           }
         };
         processWinner(winnerType);
+        return true;
       };
       
       allForSale.forEach(home => {
-        const beforeOwner = home.ownerType;
-        const beforeStatus = home.status;
-        if (home.ownerType === 'homeowner' && seededRandom.current() < HOMEOWNER_TO_HOMEOWNER_SALE_CHANCE) {
-          sellProperty(home, currentMedianPrice, true);
-        } else {
-          sellProperty(home, currentMedianPrice, false);
-        }
-        if (home.ownerType === beforeOwner && home.status === beforeStatus) {
-          unsoldInventory.current.push(home);
+        const isProtected =
+          home.ownerType === 'homeowner' && seededRandom.current() < HOMEOWNER_TO_HOMEOWNER_SALE_CHANCE;
+        const sold = sellProperty(home, currentMedianPrice, isProtected);
+        if (!sold && home.status !== 'UnsoldNew') {
+          if (home.status !== 'Unsold') {
+            home.priorStatus = home.status;
+          }
+          home.status = 'Unsold';
         }
       });
 
@@ -793,9 +795,6 @@ export default function HousingSimulation() {
               // If landlords are at cap, treat new homes like protected sales to favor seekers
               const isProtected = landlordOwnershipRatio >= (landlordCap / 100);
               sellProperty(newHome, newPrice, isProtected);
-        if (!newHome.ownerType || newHome.status === 'UnsoldNew') {
-          unsoldInventory.current.push(newHome);
-        }
           }
       }
       supplyDeficit = newHomes - actualHomesBuilt;
@@ -1107,6 +1106,11 @@ export default function HousingSimulation() {
             const formatPrice = (price) => `$${Math.round(price).toLocaleString()}`;
             const getTooltipText = (home) => {
               let text = `ID: ${home.id}\nPrice: ${formatPrice(home.price)}`;
+              if (home.status === 'UnsoldNew') {
+                text += '\nStatus: Unsold New Build';
+              } else if (home.status === 'Unsold') {
+                text += `\nStatus: Unsold Listing (${home.ownerType === 'landlord' ? 'Landlord' : 'Homeowner'})`;
+              }
               if (home.ownerType === 'landlord' && home.rent) {
                 if (home.usage === 'ShortTermRental') {
                   text += `\nNightly Rate: ${formatPrice(home.nightlyRate)}`;
