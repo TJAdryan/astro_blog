@@ -2325,5 +2325,13 @@
       "Northbound: 96 St-bound trains are having longer wait times between Canal St and DeKalb Av (up to 12 mins, normally every 9 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times between Atlantic Av - Barclays Ctr and Ocean Pkwy (up to 12 mins, normally every 9 mins)."
     ]
+  },
+  {
+    "date": "2026-12-29T20:32:51.353Z",
+    "status": "Delays",
+    "details": [
+      "Northbound: 96 St-bound trains are having longer wait times at 57 St - 7 Av (up to 12 mins, normally every 10 mins).",
+      "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times at 96 St (up to 13 mins, normally every 10 mins)."
+    ]
   }
 ]
