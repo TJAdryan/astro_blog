@@ -49,21 +49,19 @@ const currentYear = new Date().getFullYear();
 		color: #64748b;
 	}
 
-	@media (prefers-color-scheme: dark) {
-		.site-footer {
-			background: rgba(15, 23, 42, 0.78);
-			border-top-color: rgba(148, 163, 184, 0.2);
-			color: #cbd5e1;
-		}
-		.footer-title {
-			color: #f8fafc;
-		}
-		.footer-copy {
-			color: #94a3b8;
-		}
-		.footer-links a {
-			color: #e2e8f0;
-		}
+	:global(html.dark) .site-footer {
+		background: rgba(15, 23, 42, 0.88);
+		border-top-color: rgba(148, 163, 184, 0.18);
+		color: #cbd5e1;
+	}
+	:global(html.dark) .footer-title {
+		color: #f8fafc;
+	}
+	:global(html.dark) .footer-copy {
+		color: #94a3b8;
+	}
+	:global(html.dark) .footer-links a {
+		color: #e2e8f0;
 	}
 
 	:global(html.holiday-mode) .site-footer {

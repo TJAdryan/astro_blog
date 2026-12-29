@@ -77,6 +77,30 @@ const articleJsonLd =
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
+<script is:inline>
+  (function () {
+    const STORAGE_KEY = "theme";
+    const applyTheme = () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const isDark = stored === "dark" || (stored !== "light" && prefersDark);
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    applyTheme();
+    document.addEventListener("astro:after-swap", applyTheme);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored !== "light" && stored !== "dark") applyTheme();
+      } catch {}
+    });
+  })();
+</script>
 <PostHogScript />
 {noindex && <meta name="robots" content="noindex, nofollow, noai, noimageai" />}
 <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -294,6 +318,17 @@ const articleJsonLd =
 
   .mermaid:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  html.dark .mermaid {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+
+  html.dark .mermaid-modal-dialog .modal-content {
+    background: #0f172a;
+    border: 1px solid #334155;
   }
 
   .mermaid svg {

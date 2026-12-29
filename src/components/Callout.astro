@@ -37,13 +37,11 @@ const currentStyle = styles[type] || styles.info;
 
 <div class={`callout callout-${type}`} style={`background-color: ${currentStyle.bg}; border-left: 4px solid ${currentStyle.border}; padding: 1rem; border-radius: 4px; margin: 1.5rem 0; font-size: 0.95rem;`}>
   <style dangerouslySetInnerHTML={{__html: `
-    .callout {
+    .callout.callout-${type} {
       color: ${currentStyle.color};
     }
-    @media (prefers-color-scheme: dark) {
-      .callout {
-        color: ${currentStyle.darkColor} !important;
-      }
+    html.dark .callout.callout-${type} {
+      color: ${currentStyle.darkColor} !important;
     }
   `}} />
   <slot />

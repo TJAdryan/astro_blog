@@ -750,6 +750,46 @@ const featuredArticles = [...articlesData]
     transform: translateY(-2px);
   }
 
+  :global(html.dark) .hero-section {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 107, 53, 0.12),
+      rgba(30, 41, 59, 0.78)
+    );
+    border-color: rgba(148, 163, 184, 0.18);
+  }
+
+  :global(html.dark) .hero-title .primary-text {
+    background: linear-gradient(90deg, #f8fafc 0%, #cbd5e1 50%, #f8fafc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  :global(html.dark) .hero-subtitle {
+    color: #94a3b8;
+  }
+
+  :global(html.dark) .hero-intro {
+    border-left-color: rgba(255, 107, 53, 0.3);
+  }
+
+  :global(html.dark) .intro-text {
+    color: #e2e8f0;
+  }
+
+  :global(html.dark) .hero-cta-secondary {
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+
+  :global(html.dark) .hero-cta-secondary:hover {
+    background: #334155;
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
   :global(html.holiday-mode) .hero-cta-primary {
     background: linear-gradient(135deg, #1b4332 0%, #2e8b57 100%);
     border: 1px solid #d4af37;
@@ -874,16 +914,43 @@ const featuredArticles = [...articlesData]
     background: white;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .writing-card {
-      background: rgba(226, 232, 240, 0.75);
-      border-color: rgba(255, 107, 53, 0.2);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    }
-    .writing-card:hover {
-      background: rgba(255, 255, 255, 0.95);
-      border-color: rgba(255, 107, 53, 0.45);
-    }
+  :global(html.dark) .writing-card {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+  :global(html.dark) .writing-card:hover {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: rgba(255, 107, 53, 0.5);
+  }
+  :global(html.dark) .writing-tag {
+    background: rgba(15, 23, 42, 0.85);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  :global(html.dark) .project-card {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+  :global(html.dark) .project-card:hover {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: rgba(255, 107, 53, 0.5);
+  }
+  :global(html.dark) .badge-transit {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+  :global(html.dark) .badge-macro {
+    background-color: rgba(168, 85, 247, 0.2);
+    color: #d8b4fe;
+    border-color: rgba(192, 132, 252, 0.35);
+  }
+  :global(html.dark) .badge-physics {
+    background-color: rgba(14, 165, 233, 0.2);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.35);
   }
 
   .writing-card-meta {
@@ -1148,17 +1215,27 @@ const featuredArticles = [...articlesData]
     background: white;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .reading-list-card {
-      background: rgba(226, 232, 240, 0.75);
-      border-color: rgba(255, 107, 53, 0.2);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    }
-    .reading-list-card:hover {
-      background: rgba(255, 255, 255, 0.95);
-      border-color: rgba(255, 107, 53, 0.45);
-    }
+  :global(html.dark) .reading-list-card {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   }
+  :global(html.dark) .reading-list-card:hover {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: rgba(255, 107, 53, 0.5);
+  }
+  :global(html.dark) .reading-card-desc {
+    color: #cbd5e1;
+  }
+  :global(html.dark) .badge-ai { background-color: rgba(124, 58, 237, 0.2); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.35); }
+  :global(html.dark) .badge-da { background-color: rgba(8, 145, 178, 0.2); color: #67e8f9; border-color: rgba(34, 211, 238, 0.35); }
+  :global(html.dark) .badge-db { background-color: rgba(37, 99, 235, 0.2); color: #93c5fd; border-color: rgba(96, 165, 250, 0.35); }
+  :global(html.dark) .badge-dist { background-color: rgba(79, 70, 229, 0.2); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.35); }
+  :global(html.dark) .badge-social { background-color: rgba(219, 39, 119, 0.2); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.35); }
+  :global(html.dark) .badge-econ { background-color: rgba(5, 150, 105, 0.2); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+  :global(html.dark) .badge-crispr { background-color: rgba(225, 29, 72, 0.2); color: #fda4af; border-color: rgba(251, 113, 133, 0.35); }
+  :global(html.dark) .badge-se { background-color: rgba(217, 119, 6, 0.2); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+  :global(html.dark) .badge-default { background-color: rgba(71, 85, 105, 0.35); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
 
   .reading-card-header {
     display: flex;
@@ -1196,10 +1273,8 @@ const featuredArticles = [...articlesData]
     font-size: 0.75rem;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .reading-domain-badge {
-      color: #94a3b8;
-    }
+  :global(html.dark) .reading-domain-badge {
+    color: #94a3b8;
   }
 
   .reading-card-title {

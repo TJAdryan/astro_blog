@@ -5,7 +5,7 @@ export const prerender = true;
 ---
 
 <Layout
-	title="More About Dominick"
+	title="More About Dominick | NextValData"
 	description="The trivia, less formal stuff, and personal thoughts from Dominick - why nextvaldata, NYC life, and connecting with fellow data enthusiasts."
 	hideTitle={true}
 >
@@ -237,6 +237,26 @@ export const prerender = true;
 			transform: translateY(-2px);
 			box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
 			color: white;
+		}
+
+		:global(html.dark) .page-intro {
+			background: linear-gradient(135deg, rgba(255, 107, 53, 0.12) 0%, rgba(30, 41, 59, 0.72) 100%);
+			border-color: rgba(255, 107, 53, 0.25);
+		}
+		:global(html.dark) .page-subtitle {
+			color: #cbd5e1;
+		}
+		:global(html.dark) h3 {
+			border-bottom-color: rgba(255, 107, 53, 0.22);
+		}
+		:global(html.dark) .info-card {
+			background: rgba(30, 41, 59, 0.78);
+			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+			color: #e2e8f0;
+		}
+		:global(html.dark) .info-card:hover {
+			background: rgba(30, 41, 59, 0.95);
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 		}
 	</style>
 

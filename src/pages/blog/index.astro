@@ -145,16 +145,14 @@ const pageDescription =
 			color: #999;
 		}
 
-		@media (prefers-color-scheme: dark) {
-			.search-input {
-				background:
-					linear-gradient(#f8fafc, #f8fafc) padding-box,
-					linear-gradient(to right, #ff6b35, #ff9f43) border-box;
-				color: #0f172a;
-			}
-			.search-input::placeholder {
-				color: #94a3b8;
-			}
+		:global(html.dark) .search-input {
+			background:
+				linear-gradient(#1e293b, #1e293b) padding-box,
+				linear-gradient(to right, #ff6b35, #ff9f43) border-box;
+			color: #f8fafc;
+		}
+		:global(html.dark) .search-input::placeholder {
+			color: #94a3b8;
 		}
 
 		:global(html.holiday-mode) .search-input {
@@ -170,12 +168,10 @@ const pageDescription =
 				0 4px 14px rgba(217, 4, 41, 0.15);
 		}
 
-		@media (prefers-color-scheme: dark) {
-			:global(html.holiday-mode) .search-input {
-				background:
-					linear-gradient(#f8fafc, #f8fafc) padding-box,
-					linear-gradient(to right, #2e8b57, #d90429, #d4af37) border-box;
-			}
+		:global(html.dark.holiday-mode) .search-input {
+			background:
+				linear-gradient(#1e293b, #1e293b) padding-box,
+				linear-gradient(to right, #2e8b57, #d90429, #d4af37) border-box;
 		}
 
 		/* Tag / Category Filter Pills */
@@ -211,21 +207,19 @@ const pageDescription =
 			box-shadow: 0 4px 10px rgba(255, 107, 53, 0.25);
 		}
 
-		@media (prefers-color-scheme: dark) {
-			.category-pill {
-				background: rgba(226, 232, 240, 0.88);
-				color: #334155;
-				border-color: rgba(255, 107, 53, 0.18);
-			}
-			.category-pill:hover {
-				background: #cbd5e1;
-				color: #0f172a;
-			}
-			.category-pill.active {
-				background: var(--accent);
-				color: white;
-				border-color: var(--accent);
-			}
+		:global(html.dark) .category-pill {
+			background: rgba(30, 41, 59, 0.88);
+			color: #cbd5e1;
+			border-color: rgba(148, 163, 184, 0.22);
+		}
+		:global(html.dark) .category-pill:hover {
+			background: #334155;
+			color: #f8fafc;
+		}
+		:global(html.dark) .category-pill.active {
+			background: var(--accent);
+			color: white;
+			border-color: var(--accent);
 		}
 
 		:global(html.holiday-mode) .category-pill {
@@ -256,10 +250,8 @@ const pageDescription =
 			color: #64748b;
 		}
 
-		@media (prefers-color-scheme: dark) {
-			.results-bar {
-				color: #94a3b8;
-			}
+		:global(html.dark) .results-bar {
+			color: #94a3b8;
 		}
 
 		.clear-filters-btn {
@@ -394,16 +386,26 @@ const pageDescription =
 			border-color: rgba(255, 107, 53, 0.4);
 		}
 
-		@media (prefers-color-scheme: dark) {
-			ul li a {
-				background: rgba(241, 245, 249, 0.94);
-				border-color: rgba(255, 107, 53, 0.22);
-				box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-			}
-			ul li a:hover {
-				background: rgba(255, 255, 255, 0.98);
-				border-color: rgba(255, 107, 53, 0.5);
-			}
+		:global(html.dark) ul li a {
+			background: rgba(30, 41, 59, 0.84);
+			border-color: rgba(148, 163, 184, 0.18);
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+		}
+		:global(html.dark) ul li a:hover {
+			background: rgba(30, 41, 59, 0.98);
+			border-color: rgba(255, 107, 53, 0.5);
+		}
+		:global(html.dark) .post-meta,
+		:global(html.dark) .reading-time {
+			color: #94a3b8;
+		}
+		:global(html.dark) .excerpt {
+			color: #cbd5e1;
+		}
+		:global(html.dark) .post-tag {
+			background: rgba(15, 23, 42, 0.85);
+			color: #cbd5e1;
+			border: 1px solid rgba(148, 163, 184, 0.18);
 		}
 
 		.title {

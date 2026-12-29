@@ -32,20 +32,10 @@ pre code {
   margin-right: 0;
 }
 
-/* Remove default hover/focus effects on textboxes */
-input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):hover, textarea:hover,
-input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus, textarea:focus {
-  box-shadow: none;
-  border-color: #ccc;
+/* Keep default input/textarea autofill readable in both light and dark modes without overriding component classes */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus {
   outline: none;
-  background: #fff;
-}
-
-/* Override WebKit autofill and transparency effects */
-input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-textarea {
-  background: #fff !important;
-  color: #222 !important;
 }
 
 /* Reset layout */
@@ -74,4 +64,11 @@ textarea:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
   box-shadow: 0 0 0 1000px #fff inset !important;
   -webkit-text-fill-color: #222 !important;
+}
+
+html.dark input:-webkit-autofill,
+html.dark textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
+  box-shadow: 0 0 0 1000px #1e293b inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }

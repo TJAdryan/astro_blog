@@ -38,6 +38,16 @@
 	font-family: 'Atkinson', 'Noto Sans Georgian', 'BPG Nino Mtavruli', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+html.dark {
+	--black: 248, 250, 252;
+	--gray: 148, 163, 184;
+	--gray-light: 30, 41, 59;
+	--gray-dark: 226, 232, 240;
+	--gray-gradient: rgba(15, 23, 42, 0.85), #0f172a;
+	--box-shadow:
+		0 4px 12px rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
 @layer base {
 	body {
 		font-family: "Atkinson", "Noto Sans Georgian", "BPG Nino Mtavruli", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -51,6 +61,12 @@
 		color: rgb(var(--gray-dark));
 		font-size: 18px;
 		line-height: 1.7;
+	}
+
+	html.dark body {
+		background: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #111827 100%);
+		background-attachment: fixed;
+		color: rgb(var(--gray-dark));
 	}
 
 	main {
@@ -133,12 +149,19 @@
 		border-radius: 2px;
 	}
 
+	html.dark code {
+		background-color: #1e293b;
+		color: #e2e8f0;
+		border: 1px solid rgba(148, 163, 184, 0.18);
+	}
+
 	pre {
 		padding: 1.5em;
 		border-radius: 8px;
 	}
 
-	pre > code {
+	pre > code,
+	html.dark pre > code {
 		all: unset;
 	}
 
@@ -152,6 +175,10 @@
 	hr {
 		border: none;
 		border-top: 1px solid rgb(var(--gray-light));
+	}
+
+	html.dark hr {
+		border-top-color: #334155;
 	}
 
 	@media (max-width: 720px) {
@@ -199,12 +226,10 @@
 	font-size: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-	.mermaid {
-		background: #2d3748;
-		border-color: #4a5568;
-		color: #e2e8f0;
-	}
+html.dark .mermaid {
+	background: #1e293b;
+	border-color: #334155;
+	color: #e2e8f0;
 }
 
 .mermaid svg {

@@ -204,6 +204,37 @@ const {
 			font-style: italic;
 		}
 
+		:global(html.dark) .prose {
+			color: #e2e8f0;
+		}
+
+		:global(html.dark) .prose :global(h1),
+		:global(html.dark) .prose :global(h2),
+		:global(html.dark) .prose :global(h3),
+		:global(html.dark) .prose :global(h4),
+		:global(html.dark) .prose :global(h5),
+		:global(html.dark) .prose :global(h6),
+		:global(html.dark) .prose :global(strong) {
+			color: #f8fafc;
+		}
+
+		:global(html.dark) .prose :global(blockquote) {
+			color: #cbd5e1;
+		}
+
+		:global(html.dark) .prose :global(th),
+		:global(html.dark) .prose :global(td) {
+			border-color: #334155;
+		}
+
+		:global(html.dark) .prose :global(hr) {
+			border-top-color: #334155;
+		}
+
+		:global(html.dark) .date {
+			color: #94a3b8;
+		}
+
 		@media (max-width: 900px) {
 			.hero-image img,
 			.hero-image :global(img) {

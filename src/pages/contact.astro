@@ -352,24 +352,50 @@ export const prerender = true;
     display: block;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .copy-email-btn {
-      color: #e2e8f0;
-      background: #334155;
-      border-color: #475569;
-    }
+  :global(html.dark) .hero-section {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 107, 53, 0.12),
+      rgba(30, 41, 59, 0.78)
+    );
+    border-color: rgba(148, 163, 184, 0.18);
+  }
 
-    .copy-email-btn:hover {
-      background: #475569;
-      border-color: var(--accent, #ff6b35);
-      color: #ffffff;
-    }
+  :global(html.dark) .hero-title .primary-text {
+    background: linear-gradient(90deg, #f8fafc 0%, #cbd5e1 50%, #f8fafc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-    .copy-email-btn.copied {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: #10b981;
-      color: #6ee7b7;
-    }
+  :global(html.dark) .hero-subtitle {
+    color: #94a3b8;
+  }
+
+  :global(html.dark) .hero-intro {
+    border-left-color: rgba(255, 107, 53, 0.3);
+  }
+
+  :global(html.dark) .intro-text {
+    color: #e2e8f0;
+  }
+
+  :global(html.dark) .copy-email-btn {
+    color: #e2e8f0;
+    background: #334155;
+    border-color: #475569;
+  }
+
+  :global(html.dark) .copy-email-btn:hover {
+    background: #475569;
+    border-color: var(--accent, #ff6b35);
+    color: #ffffff;
+  }
+
+  :global(html.dark) .copy-email-btn.copied {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    color: #6ee7b7;
   }
 
   :global(html.holiday-mode) .copy-email-btn:hover {

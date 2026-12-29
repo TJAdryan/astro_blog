@@ -30,6 +30,21 @@ import HolidayToggle from "./HolidayToggle.astro";
 
 		<!-- Compact mobile/tablet controls (< 1024px) -->
 		<div class="mobile-controls">
+			<button
+				type="button"
+				class="theme-toggle-btn"
+				data-theme-toggle
+				aria-label="Toggle dark mode"
+				title="Toggle dark mode"
+			>
+				<svg class="theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="4"></circle>
+					<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+				</svg>
+				<svg class="theme-icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+				</svg>
+			</button>
 			<a
 				href="/q-train"
 				class="mobile-q-shortcut"
@@ -202,6 +217,21 @@ import HolidayToggle from "./HolidayToggle.astro";
 						<path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"></path>
 					</svg>
 				</a>
+				<button
+					type="button"
+					class="theme-toggle-btn desktop-theme-toggle"
+					data-theme-toggle
+					aria-label="Toggle dark mode"
+					title="Toggle dark mode"
+				>
+					<svg class="theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="4"></circle>
+						<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+					</svg>
+					<svg class="theme-icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+					</svg>
+				</button>
 			</div>
 		</div>
 	</nav>
@@ -244,6 +274,90 @@ import HolidayToggle from "./HolidayToggle.astro";
 		box-shadow: 0 2px 8px rgba(var(--black), 5%);
 		box-sizing: border-box;
 		width: 100%;
+		transition: background-color 0.2s ease, border-color 0.2s ease;
+	}
+
+	:global(html.dark) .site-header {
+		background: rgba(15, 23, 42, 0.94);
+		border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+	}
+
+	.theme-toggle-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		padding: 0;
+		border: 1px solid rgba(15, 23, 42, 0.12);
+		border-radius: 10px;
+		background: #f8fafc;
+		color: rgb(var(--black));
+		cursor: pointer;
+		transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+	}
+
+	.theme-toggle-btn:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+		background: rgba(255, 107, 53, 0.08);
+	}
+
+	.theme-toggle-btn:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.theme-toggle-btn .theme-icon-sun {
+		display: none;
+	}
+
+	.theme-toggle-btn .theme-icon-moon {
+		display: block;
+	}
+
+	:global(html.dark) .theme-toggle-btn {
+		background: #1e293b;
+		border-color: #334155;
+		color: #fde68a;
+	}
+
+	:global(html.dark) .theme-toggle-btn:hover {
+		background: #334155;
+		border-color: var(--accent);
+		color: #fef08a;
+	}
+
+	:global(html.dark) .theme-toggle-btn .theme-icon-sun {
+		display: block;
+	}
+
+	:global(html.dark) .theme-toggle-btn .theme-icon-moon {
+		display: none;
+	}
+
+	:global(html.dark) .menu-toggle-btn {
+		background: #1e293b;
+		border-color: #334155;
+		color: #f8fafc;
+	}
+
+	:global(html.dark) .menu-toggle-btn:hover {
+		background: #334155;
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	:global(html.dark) .logo-modal .modal-content {
+		background: #0f172a;
+		border: 1px solid #334155;
+	}
+
+	@media (max-width: 1023px) {
+		.desktop-theme-toggle {
+			display: none;
+		}
 	}
 
 	.header-nav {
@@ -824,6 +938,32 @@ import HolidayToggle from "./HolidayToggle.astro";
 				}
 			});
 		}
+
+		const themeButtons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+		const syncThemeButtons = () => {
+			const isDark = document.documentElement.classList.contains("dark");
+			themeButtons.forEach((btn) => {
+				btn.setAttribute("aria-pressed", String(isDark));
+				btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+				btn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+			});
+		};
+		syncThemeButtons();
+		themeButtons.forEach((btn) => {
+			if (btn.dataset.bound) return;
+			btn.dataset.bound = "true";
+			btn.addEventListener("click", () => {
+				const nextDark = !document.documentElement.classList.contains("dark");
+				document.documentElement.classList.toggle("dark", nextDark);
+				document.documentElement.style.colorScheme = nextDark ? "dark" : "light";
+				try {
+					localStorage.setItem("theme", nextDark ? "dark" : "light");
+				} catch {
+					// Ignore storage errors
+				}
+				syncThemeButtons();
+			});
+		});
 	}
 
 	initHeaderControls();

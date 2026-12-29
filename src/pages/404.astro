@@ -135,14 +135,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             max-width: 500px;
         }
 
-        /* Target dark mode specifically using the global class added by BaseLayout or browser preference */
+        /* Target dark mode using the unified html.dark class */
         :global(.dark) p {
             color: #aaa;
-        }
-        @media (prefers-color-scheme: dark) {
-            p {
-                color: #aaa;
-            }
         }
 
         .dream-form {
@@ -178,13 +173,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             border-color: #334155;
             color: #f8fafc;
         }
-        @media (prefers-color-scheme: dark) {
-            .dream-input {
-                background-color: #1e293b;
-                border-color: #334155;
-                color: #f8fafc;
-            }
-        }
 
         .dream-submit {
             padding: 0.8rem 1.5rem;
@@ -210,12 +198,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         :global(.dark) .dream-submit {
             background-color: #334155;
             color: #e2e8f0;
-        }
-        @media (prefers-color-scheme: dark) {
-            .dream-submit {
-                background-color: #334155;
-                color: #e2e8f0;
-            }
         }
 
         .home-button {
@@ -299,23 +281,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         :global(.dark) .quick-link:hover {
             border-color: var(--accent, #ff6b35);
             color: #ff9a76;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .quick-links-label {
-                color: #94a3b8;
-            }
-
-            .quick-link {
-                color: #e2e8f0;
-                background: #1e293b;
-                border-color: #334155;
-            }
-
-            .quick-link:hover {
-                border-color: var(--accent, #ff6b35);
-                color: #ff9a76;
-            }
         }
 
         @keyframes float {
