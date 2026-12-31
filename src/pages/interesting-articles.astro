@@ -421,19 +421,40 @@ const categories = Array.from(
     font-size: 0.92rem;
   }
 
-  ul li a:hover h4,
-  ul li a:hover .date {
-    color: rgb(var(--accent));
+  ul li a:hover h4 {
+    color: var(--accent);
   }
 
   :global(html.dark) ul li a {
     background: rgba(30, 41, 59, 0.84);
-    border-color: rgba(148, 163, 184, 0.18);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    border-color: rgba(148, 163, 184, 0.16);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  }
+  :global(html.dark) ul li a::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.04),
+      transparent
+    );
   }
   :global(html.dark) ul li a:hover {
-    background: rgba(30, 41, 59, 0.98);
-    border-color: rgba(255, 107, 53, 0.5);
+    transform: translateY(-2px);
+    background: rgba(36, 48, 68, 0.94);
+    border-color: rgba(255, 107, 53, 0.34);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+  }
+  :global(html.dark.holiday-mode) ul li a::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(148, 226, 213, 0.06),
+      transparent
+    );
+  }
+  :global(html.dark.holiday-mode) ul li a:hover {
+    border-color: rgba(46, 139, 87, 0.45);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
   }
   :global(html.dark) .description {
     color: #cbd5e1;
