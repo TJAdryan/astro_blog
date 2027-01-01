@@ -4,7 +4,25 @@ import type { CollectionEntry } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
 import BaseLayout from "./BaseLayout.astro";
 
-type Props = Omit<CollectionEntry<"blog">["data"], "pubDate" | "tags" | "category"> & {
+interface HeadingItem {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
+interface PostLinkItem {
+	slug: string;
+	title: string;
+	description?: string;
+	pubDate: Date;
+	category?: string;
+	readingTime: number;
+}
+
+type Props = Omit<
+	CollectionEntry<"blog">["data"],
+	"pubDate" | "tags" | "category"
+> & {
 	pubDate?: Date;
 	tags?: string[];
 	category?: string;
@@ -12,6 +30,11 @@ type Props = Omit<CollectionEntry<"blog">["data"], "pubDate" | "tags" | "categor
 	favicon?: string;
 	noindex?: boolean;
 	hideTitle?: boolean;
+	readingTime?: number;
+	headings?: HeadingItem[];
+	relatedPosts?: PostLinkItem[];
+	newerPost?: PostLinkItem | null;
+	olderPost?: PostLinkItem | null;
 };
 
 const {
@@ -26,7 +49,30 @@ const {
 	hideTitle,
 	tags,
 	category,
+	readingTime,
+	headings = [],
+	relatedPosts = [],
+	newerPost = null,
+	olderPost = null,
 } = Astro.props;
+
+const isArticle = Boolean(pubDate) && !hideTitle;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const showToc = isArticle && tocHeadings.length >= 3;
+
+const normalizedCategory = category?.trim().toLowerCase();
+const seenTags = new Set<string>(
+	normalizedCategory ? [normalizedCategory] : [],
+);
+const displayTags = (tags || [])
+	.map((t) => t.trim())
+	.filter((t) => {
+		if (!t) return false;
+		const key = t.toLowerCase();
+		if (seenTags.has(key)) return false;
+		seenTags.add(key);
+		return true;
+	});
 ---
 
 <BaseLayout
@@ -43,6 +89,27 @@ const {
 	category={category}
 >
 	<style>
+		/* Reading progress bar */
+		.reading-progress-track {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 3px;
+			background: transparent;
+			z-index: 60;
+			pointer-events: none;
+		}
+		.reading-progress-bar {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, var(--accent, #ff6b35), #ff9f43);
+			transition: width 0.08s linear;
+		}
+		:global(html.holiday-mode) .reading-progress-bar {
+			background: linear-gradient(90deg, #1b4332, #2e8b57, #d4af37);
+		}
+
 		.hero-image {
 			width: 100%;
 		}
@@ -71,6 +138,44 @@ const {
 			max-width: 720px;
 			margin-left: auto;
 			margin-right: auto;
+		}
+
+		.prose :global(h2),
+		.prose :global(h3) {
+			scroll-margin-top: 2rem;
+		}
+
+		/* Subtle click-to-copy heading anchors */
+		.prose :global(.heading-anchor) {
+			display: inline-flex;
+			align-items: center;
+			margin-left: 0.45rem;
+			font-size: 0.72em;
+			font-weight: 700;
+			color: rgb(var(--gray));
+			text-decoration: none;
+			opacity: 0;
+			vertical-align: middle;
+			padding: 0.1rem 0.35rem;
+			border-radius: 5px;
+			transition:
+				opacity 0.16s ease,
+				color 0.16s ease,
+				background-color 0.16s ease;
+		}
+		.prose :global(h2:hover .heading-anchor),
+		.prose :global(h3:hover .heading-anchor),
+		.prose :global(.heading-anchor:focus-visible),
+		.prose :global(.heading-anchor.copied) {
+			opacity: 1;
+		}
+		.prose :global(.heading-anchor:hover) {
+			color: var(--accent, #ff6b35);
+			background: rgba(255, 107, 53, 0.1);
+		}
+		.prose :global(.heading-anchor.copied) {
+			color: #10b981;
+			background: rgba(16, 185, 129, 0.14);
 		}
 
 		/* Code blocks styling - match readable text width */
@@ -184,26 +289,338 @@ const {
 		}
 
 		.title {
-			margin-bottom: 1em;
-			padding: 1em 0;
+			margin-bottom: 1.5em;
+			padding: 1em 0 0.25em;
 			text-align: center;
-			line-height: 1;
-			/* Ensure title is also constrained */
+			line-height: 1.15;
 			max-width: 720px;
 			margin-left: auto;
 			margin-right: auto;
 		}
+		.back-to-posts {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			font-size: 0.85rem;
+			font-weight: 700;
+			color: rgb(var(--gray));
+			text-decoration: none;
+			margin-bottom: 1rem;
+			transition: color 0.18s ease, transform 0.18s ease;
+		}
+		.back-to-posts:hover {
+			color: var(--accent, #ff6b35);
+			transform: translateX(-2px);
+		}
 		.title h1 {
-			margin: 0 0 0.5em 0;
+			margin: 0 0 0.45em 0;
 		}
 		.date {
-			margin-bottom: 0.5em;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			margin-bottom: 0.75em;
+			font-size: 0.92rem;
+			font-weight: 600;
 			color: rgb(var(--gray));
 		}
+		.meta-sep {
+			opacity: 0.55;
+		}
 		.last-updated-on {
+			width: 100%;
 			font-style: italic;
+			font-weight: 400;
+			font-size: 0.85rem;
+			margin-top: 0.15rem;
 		}
 
+		/* Clickable category & tag pills */
+		.post-tags-bar {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 0.45rem;
+			margin: 0.25rem 0 1.25rem;
+		}
+		.post-tag-pill {
+			display: inline-flex;
+			align-items: center;
+			padding: 0.24rem 0.7rem;
+			border-radius: 999px;
+			font-size: 0.78rem;
+			font-weight: 700;
+			text-decoration: none;
+			background: rgba(148, 163, 184, 0.14);
+			color: #475569;
+			border: 1px solid rgba(148, 163, 184, 0.26);
+			transition:
+				background-color 0.16s ease,
+				border-color 0.16s ease,
+				color 0.16s ease,
+				transform 0.14s ease;
+		}
+		.post-tag-pill:hover {
+			border-color: var(--accent, #ff6b35);
+			color: var(--accent, #ff6b35);
+			transform: translateY(-1px);
+		}
+		.post-tag-pill.is-category {
+			background: rgba(255, 107, 53, 0.1);
+			color: var(--accent, #ff6b35);
+			border-color: rgba(255, 107, 53, 0.3);
+		}
+		.post-tag-pill.is-category:hover {
+			background: var(--accent, #ff6b35);
+			color: #ffffff;
+		}
+		:global(html.holiday-mode) .post-tag-pill.is-category {
+			background: rgba(46, 139, 87, 0.12);
+			color: #2e8b57;
+			border-color: rgba(46, 139, 87, 0.32);
+		}
+		:global(html.holiday-mode) .post-tag-pill.is-category:hover {
+			background: #2e8b57;
+			color: #ffffff;
+		}
+
+		/* Collapsible Table of Contents */
+		.toc-card {
+			max-width: 720px;
+			margin: 0 auto 2rem;
+			background: rgba(248, 250, 252, 0.85);
+			border: 1px solid rgba(148, 163, 184, 0.28);
+			border-left: 4px solid var(--accent, #ff6b35);
+			border-radius: 10px;
+			padding: 0.85rem 1.15rem;
+		}
+		.toc-summary {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			cursor: pointer;
+			list-style: none;
+			font-size: 0.92rem;
+			font-weight: 800;
+			color: rgb(var(--black));
+			user-select: none;
+		}
+		.toc-summary::-webkit-details-marker {
+			display: none;
+		}
+		.toc-summary-left {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+		.toc-count {
+			font-size: 0.76rem;
+			font-weight: 600;
+			color: rgb(var(--gray));
+		}
+		.toc-chevron {
+			width: 18px;
+			height: 18px;
+			color: rgb(var(--gray));
+			transition: transform 0.2s ease;
+			flex-shrink: 0;
+		}
+		.toc-card[open] .toc-chevron {
+			transform: rotate(180deg);
+		}
+		.toc-list {
+			list-style: none !important;
+			margin: 0.85rem 0 0.15rem !important;
+			padding: 0.75rem 0 0 !important;
+			border-top: 1px solid rgba(148, 163, 184, 0.22);
+			display: flex;
+			flex-direction: column;
+			gap: 0.35rem;
+		}
+		.toc-item {
+			margin: 0 !important;
+			line-height: 1.45 !important;
+		}
+		.toc-item.depth-3 {
+			padding-left: 1.1rem;
+			font-size: 0.88rem;
+		}
+		.toc-link {
+			display: inline-block;
+			color: #334155;
+			text-decoration: none;
+			font-size: 0.92rem;
+			font-weight: 500;
+			transition: color 0.15s ease, transform 0.15s ease;
+		}
+		.toc-link:hover {
+			color: var(--accent, #ff6b35);
+			transform: translateX(2px);
+		}
+		:global(html.holiday-mode) .toc-card {
+			border-left-color: #2e8b57;
+		}
+
+		/* Post footer: Related Posts + Prev / Next */
+		.post-footer {
+			max-width: 720px;
+			margin: 3.25rem auto 1rem;
+			padding-top: 2rem;
+			border-top: 1px solid rgba(148, 163, 184, 0.26);
+		}
+		.related-heading {
+			font-size: 1.15rem;
+			font-weight: 800;
+			margin: 0 0 1rem 0;
+			color: rgb(var(--black));
+			letter-spacing: -0.01em;
+		}
+		.related-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1rem;
+			margin-bottom: 2rem;
+		}
+		.related-card {
+			display: flex;
+			flex-direction: column;
+			padding: 1rem 1.1rem;
+			border-radius: 12px;
+			background: rgba(255, 255, 255, 0.86);
+			border: 1px solid rgba(148, 163, 184, 0.24);
+			text-decoration: none;
+			color: inherit;
+			transition:
+				transform 0.18s ease,
+				border-color 0.18s ease,
+				box-shadow 0.18s ease,
+				background-color 0.18s ease;
+		}
+		.related-card:hover {
+			transform: translateY(-2px);
+			border-color: rgba(255, 107, 53, 0.45);
+			box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+			background: #ffffff;
+		}
+		.related-cat {
+			font-size: 0.7rem;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var(--accent, #ff6b35);
+			margin-bottom: 0.35rem;
+		}
+		.related-title {
+			font-size: 0.96rem;
+			font-weight: 800;
+			line-height: 1.35;
+			color: rgb(var(--black));
+			margin: 0 0 0.55rem 0;
+		}
+		.related-card:hover .related-title {
+			color: var(--accent, #ff6b35);
+		}
+		.related-meta {
+			margin-top: auto;
+			font-size: 0.78rem;
+			color: rgb(var(--gray));
+			font-weight: 600;
+		}
+
+		.post-nav {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 1rem;
+		}
+		.post-nav-link {
+			display: flex;
+			flex-direction: column;
+			padding: 1rem 1.15rem;
+			border-radius: 12px;
+			background: rgba(255, 255, 255, 0.8);
+			border: 1px solid rgba(148, 163, 184, 0.24);
+			text-decoration: none;
+			transition:
+				transform 0.18s ease,
+				border-color 0.18s ease,
+				background-color 0.18s ease,
+				box-shadow 0.18s ease;
+		}
+		.post-nav-link:hover {
+			transform: translateY(-2px);
+			border-color: rgba(255, 107, 53, 0.45);
+			background: #ffffff;
+			box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+		}
+		.post-nav-link.is-next {
+			text-align: right;
+			grid-column: 2;
+		}
+		.post-nav-label {
+			font-size: 0.75rem;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: rgb(var(--gray));
+			margin-bottom: 0.3rem;
+		}
+		.post-nav-title {
+			font-size: 0.96rem;
+			font-weight: 700;
+			line-height: 1.35;
+			color: rgb(var(--black));
+		}
+		.post-nav-link:hover .post-nav-title {
+			color: var(--accent, #ff6b35);
+		}
+
+		/* Floating Back-to-Top button */
+		.back-to-top {
+			position: fixed;
+			right: 1.25rem;
+			bottom: 1.5rem;
+			z-index: 50;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			padding: 0.55rem 0.9rem;
+			border-radius: 999px;
+			border: 1px solid rgba(148, 163, 184, 0.32);
+			background: rgba(255, 255, 255, 0.92);
+			color: #1e293b;
+			font-family: inherit;
+			font-size: 0.82rem;
+			font-weight: 700;
+			cursor: pointer;
+			box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			opacity: 0;
+			transform: translateY(10px);
+			pointer-events: none;
+			transition:
+				opacity 0.2s ease,
+				transform 0.2s ease,
+				border-color 0.18s ease,
+				color 0.18s ease;
+		}
+		.back-to-top.visible {
+			opacity: 1;
+			transform: translateY(0);
+			pointer-events: auto;
+		}
+		.back-to-top:hover {
+			border-color: var(--accent, #ff6b35);
+			color: var(--accent, #ff6b35);
+		}
+		:global(html.holiday-mode) .back-to-top {
+			bottom: 2.5rem;
+		}
+
+		/* Dark mode styling */
 		:global(html.dark) .prose {
 			color: #e2e8f0;
 		}
@@ -231,8 +648,81 @@ const {
 			border-top-color: #334155;
 		}
 
-		:global(html.dark) .date {
+		:global(html.dark) .date,
+		:global(html.dark) .back-to-posts {
 			color: #94a3b8;
+		}
+		:global(html.dark) .back-to-posts:hover {
+			color: var(--accent, #ff6b35);
+		}
+
+		:global(html.dark) .post-tag-pill {
+			background: rgba(30, 41, 59, 0.85);
+			color: #cbd5e1;
+			border-color: rgba(148, 163, 184, 0.22);
+		}
+		:global(html.dark) .post-tag-pill:hover {
+			border-color: rgba(255, 107, 53, 0.5);
+			color: #ff8c5a;
+		}
+		:global(html.dark) .post-tag-pill.is-category {
+			background: rgba(255, 107, 53, 0.16);
+			color: #ff9a6c;
+			border-color: rgba(255, 107, 53, 0.36);
+		}
+		:global(html.dark) .post-tag-pill.is-category:hover {
+			background: var(--accent, #ff6b35);
+			color: #ffffff;
+		}
+
+		:global(html.dark) .toc-card {
+			background: rgba(30, 41, 59, 0.78);
+			border-color: rgba(148, 163, 184, 0.18);
+			border-left-color: var(--accent, #ff6b35);
+		}
+		:global(html.dark) .toc-list {
+			border-top-color: rgba(148, 163, 184, 0.16);
+		}
+		:global(html.dark) .toc-link {
+			color: #cbd5e1;
+		}
+		:global(html.dark) .toc-link:hover {
+			color: #ff8c5a;
+		}
+
+		:global(html.dark) .post-footer {
+			border-top-color: rgba(148, 163, 184, 0.18);
+		}
+		:global(html.dark) .related-card,
+		:global(html.dark) .post-nav-link {
+			background: rgba(30, 41, 59, 0.8);
+			border-color: rgba(148, 163, 184, 0.16);
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+		}
+		:global(html.dark) .related-card:hover,
+		:global(html.dark) .post-nav-link:hover {
+			background: rgba(36, 48, 68, 0.94);
+			border-color: rgba(255, 107, 53, 0.34);
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+		}
+		:global(html.dark) .back-to-top {
+			background: rgba(30, 41, 59, 0.92);
+			border-color: rgba(148, 163, 184, 0.24);
+			color: #e2e8f0;
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+		}
+		:global(html.dark) .back-to-top:hover {
+			border-color: rgba(255, 107, 53, 0.5);
+			color: #ff8c5a;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.reading-progress-bar,
+			.back-to-top,
+			.related-card,
+			.post-nav-link {
+				transition: none !important;
+			}
 		}
 
 		@media (max-width: 900px) {
@@ -258,7 +748,7 @@ const {
 				padding: 0.5rem 0;
 			}
 			.title {
-				padding: 0.5em 0;
+				padding: 0.5em 0 0.25em;
 			}
 			.title h1 {
 				font-size: clamp(1.75rem, 7vw, 2.35rem);
@@ -271,10 +761,26 @@ const {
 			.prose :global(ol) {
 				padding-left: 1.35rem;
 			}
+			.related-grid {
+				grid-template-columns: 1fr;
+			}
+			.post-nav {
+				grid-template-columns: 1fr;
+			}
+			.post-nav-link.is-next {
+				grid-column: 1;
+				text-align: left;
+			}
 		}
 	</style>
 
-	<article>
+	{isArticle && (
+		<div class="reading-progress-track" aria-hidden="true">
+			<div id="reading-progress-bar" class="reading-progress-bar"></div>
+		</div>
+	)}
+
+	<article data-article={isArticle ? "true" : "false"}>
 		<div class="hero-image">
 			{
 				heroImage && (
@@ -292,8 +798,19 @@ const {
 		<div class="prose">
 			{!hideTitle && (
 				<div class="title">
+					{isArticle && (
+						<a href="/blog" class="back-to-posts">
+							<span aria-hidden="true">&larr;</span> All Posts
+						</a>
+					)}
 					<div class="date">
 						{pubDate && <FormattedDate date={pubDate} />}
+						{readingTime && (
+							<>
+								<span class="meta-sep" aria-hidden="true">&middot;</span>
+								<span>{readingTime} min read</span>
+							</>
+						)}
 						{
 							updatedDate && (
 								<div class="last-updated-on">
@@ -304,12 +821,138 @@ const {
 						}
 					</div>
 					<h1>{title}</h1>
+					{(category || displayTags.length > 0) && (
+						<div class="post-tags-bar" aria-label="Post topics">
+							{category && (
+								<a
+									href={`/blog/?tag=${encodeURIComponent(category)}`}
+									class="post-tag-pill is-category"
+								>
+									{category}
+								</a>
+							)}
+							{displayTags.map((tag) => (
+								<a
+									href={`/blog/?tag=${encodeURIComponent(tag)}`}
+									class="post-tag-pill"
+								>
+									#{tag}
+								</a>
+							))}
+						</div>
+					)}
 					<hr />
 				</div>
 			)}
+
+			{showToc && (
+				<details class="toc-card">
+					<summary class="toc-summary">
+						<span class="toc-summary-left">
+							<span>On this page</span>
+							<span class="toc-count">({tocHeadings.length} sections)</span>
+						</span>
+						<svg
+							class="toc-chevron"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<polyline points="6 9 12 15 18 9"></polyline>
+						</svg>
+					</summary>
+					<nav aria-label="Table of contents">
+						<ol class="toc-list">
+							{tocHeadings.map((heading) => (
+								<li class={`toc-item depth-${heading.depth}`}>
+									<a href={`#${heading.slug}`} class="toc-link">
+										{heading.text}
+									</a>
+								</li>
+							))}
+						</ol>
+					</nav>
+				</details>
+			)}
+
 			<slot />
+
+			{isArticle && (relatedPosts.length > 0 || olderPost || newerPost) && (
+				<footer class="post-footer">
+					{relatedPosts.length > 0 && (
+						<section aria-labelledby="related-posts-heading">
+							<h2 id="related-posts-heading" class="related-heading">
+								Related Posts
+							</h2>
+							<div class="related-grid">
+								{relatedPosts.map((rel) => (
+									<a href={`/blog/${rel.slug}/`} class="related-card">
+										{rel.category && (
+											<span class="related-cat">{rel.category}</span>
+										)}
+										<h3 class="related-title">{rel.title}</h3>
+										<div class="related-meta">
+											<FormattedDate date={rel.pubDate} /> &middot;{" "}
+											{rel.readingTime} min read
+										</div>
+									</a>
+								))}
+							</div>
+						</section>
+					)}
+
+					{(olderPost || newerPost) && (
+						<nav class="post-nav" aria-label="Post navigation">
+							{olderPost && (
+								<a href={`/blog/${olderPost.slug}/`} class="post-nav-link">
+									<span class="post-nav-label">&larr; Previous Post</span>
+									<span class="post-nav-title">{olderPost.title}</span>
+								</a>
+							)}
+							{newerPost && (
+								<a
+									href={`/blog/${newerPost.slug}/`}
+									class="post-nav-link is-next"
+								>
+									<span class="post-nav-label">Next Post &rarr;</span>
+									<span class="post-nav-title">{newerPost.title}</span>
+								</a>
+							)}
+						</nav>
+					)}
+				</footer>
+			)}
 		</div>
 	</article>
+
+	{isArticle && (
+		<button
+			type="button"
+			id="back-to-top-btn"
+			class="back-to-top"
+			aria-label="Back to top"
+			title="Back to top"
+		>
+			<svg
+				width="15"
+				height="15"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.4"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<polyline points="18 15 12 9 6 15"></polyline>
+			</svg>
+			<span>Top</span>
+		</button>
+	)}
 
 	<script>
 		function initCodeCopyButtons() {
@@ -341,7 +984,9 @@ const {
 
 				button.addEventListener("click", async () => {
 					const codeEl = pre.querySelector("code");
-					const textToCopy = (codeEl ? codeEl.innerText : (pre as HTMLElement).innerText).replace(/\n$/, "");
+					const textToCopy = (
+						codeEl ? codeEl.innerText : (pre as HTMLElement).innerText
+					).replace(/\n$/, "");
 
 					try {
 						await navigator.clipboard.writeText(textToCopy);
@@ -364,7 +1009,109 @@ const {
 			});
 		}
 
-		initCodeCopyButtons();
-		document.addEventListener("astro:page-load", initCodeCopyButtons);
+		function initArticleReaderFeatures() {
+			const article = document.querySelector<HTMLElement>(
+				'article[data-article="true"]',
+			);
+			if (!article) return;
+
+			// 1. Add click-to-copy '#' anchor links to h2 & h3 headings inside article prose
+			const headings = article.querySelectorAll<HTMLElement>(
+				".prose h2[id], .prose h3[id]",
+			);
+			headings.forEach((heading) => {
+				if (
+					heading.closest(".post-footer") ||
+					heading.querySelector(".heading-anchor")
+				) {
+					return;
+				}
+				const anchor = document.createElement("a");
+				anchor.href = `#${heading.id}`;
+				anchor.className = "heading-anchor";
+				anchor.textContent = "#";
+				anchor.title = "Copy link to section";
+				anchor.setAttribute(
+					"aria-label",
+					`Copy link to section ${heading.textContent?.trim() || ""}`,
+				);
+				let resetTimer: number | undefined;
+				anchor.addEventListener("click", async (event) => {
+					event.preventDefault();
+					const url = `${window.location.origin}${window.location.pathname}#${heading.id}`;
+					window.history.replaceState(null, "", `#${heading.id}`);
+					heading.scrollIntoView({ behavior: "smooth" });
+					try {
+						await navigator.clipboard.writeText(url);
+						anchor.textContent = "✓";
+						anchor.classList.add("copied");
+						if (resetTimer) window.clearTimeout(resetTimer);
+						resetTimer = window.setTimeout(() => {
+							anchor.textContent = "#";
+							anchor.classList.remove("copied");
+						}, 1800);
+					} catch {
+						// Fallback: hash is still updated in the URL
+					}
+				});
+				heading.appendChild(anchor);
+			});
+
+			// 2. Reading progress bar & Back-to-Top button
+			const progressBar = document.getElementById("reading-progress-bar");
+			const backToTopBtn = document.getElementById("back-to-top-btn");
+
+			if (backToTopBtn && !backToTopBtn.dataset.bound) {
+				backToTopBtn.dataset.bound = "true";
+				backToTopBtn.addEventListener("click", () => {
+					window.scrollTo({ top: 0, behavior: "smooth" });
+				});
+			}
+
+			if (!article.dataset.scrollBound) {
+				article.dataset.scrollBound = "true";
+				let ticking = false;
+				const updateScrollUI = () => {
+					ticking = false;
+					const scrollY = window.scrollY || document.documentElement.scrollTop;
+					if (progressBar) {
+						const rect = article.getBoundingClientRect();
+						const articleTop = rect.top + scrollY;
+						const scrollable = Math.max(
+							1,
+							article.offsetHeight - window.innerHeight,
+						);
+						const pct = Math.min(
+							100,
+							Math.max(0, ((scrollY - articleTop) / scrollable) * 100),
+						);
+						progressBar.style.width = `${pct.toFixed(1)}%`;
+					}
+					if (backToTopBtn) {
+						backToTopBtn.classList.toggle("visible", scrollY > 500);
+					}
+				};
+
+				updateScrollUI();
+				window.addEventListener(
+					"scroll",
+					() => {
+						if (!ticking) {
+							ticking = true;
+							window.requestAnimationFrame(updateScrollUI);
+						}
+					},
+					{ passive: true },
+				);
+			}
+		}
+
+		const initAll = () => {
+			initCodeCopyButtons();
+			initArticleReaderFeatures();
+		};
+
+		initAll();
+		document.addEventListener("astro:page-load", initAll);
 	</script>
 </BaseLayout>
