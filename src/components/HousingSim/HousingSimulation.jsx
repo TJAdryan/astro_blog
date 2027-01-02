@@ -25,12 +25,483 @@ const INCOME_TIERS = weights.INCOME_TIERS;
 
 // --- Helper Components ---
 const Card = ({ label, value, subValue }) => (
-  <div className="bg-slate-850 border border-slate-800/80 p-4 rounded-2xl text-center shadow-md transition-all hover:border-slate-700/60">
-    <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1.5">{label}</label>
+  <div className="bg-slate-800/60 border border-slate-800/80 p-4 rounded-2xl text-center shadow-md transition-all hover:border-slate-700/60">
+    <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1.5">{label}</label>
     <span className="text-lg md:text-xl font-extrabold text-white block">{value}</span>
     {subValue && <span className="block text-xs font-semibold mt-1">{subValue}</span>}
   </div>
 );
+
+const SPEED_OPTIONS = [
+  { label: '0.5x', ms: 1000 },
+  { label: '1x', ms: 500 },
+  { label: '2x', ms: 200 },
+  { label: 'Instant', ms: 40 },
+];
+
+const buildHistoryPoint = (yearNum, stock, seekers, annualRatePct, isCollapse = false) => {
+  const totalHomes = Math.max(1, stock.length);
+  const prices = stock.map((h) => h.price).sort((a, b) => a - b);
+  const medianPrice = prices.length > 0 ? prices[Math.floor(prices.length / 2)] : 0;
+
+  const rents = stock
+    .filter((h) => h.ownerType !== 'homeowner')
+    .map((h) => h.rent)
+    .sort((a, b) => a - b);
+  const medianRent = rents.length > 0 ? rents[Math.floor(rents.length / 2)] : 0;
+
+  const homeowners = stock.filter((h) => h.ownerType === 'homeowner').length;
+  const landlords = stock.filter((h) => h.ownerType === 'landlord').length;
+  const unsold = stock.filter((h) => h.status === 'Unsold' || h.status === 'UnsoldNew').length;
+
+  const incomes = seekers.map((s) => s.income).sort((a, b) => a - b);
+  const medianIncome = incomes.length > 0 ? incomes[Math.floor(incomes.length / 2)] : 0;
+  const rentBurdenPct =
+    medianIncome > 0 && medianRent > 0 ? ((medianRent * 12) / medianIncome) * 100 : 0;
+
+  const availableHomes = stock.filter((h) => h.status === 'Unsold' || h.status === 'UnsoldNew');
+  const lowestPrice =
+    availableHomes.length > 0
+      ? Math.min(...availableHomes.map((h) => h.price))
+      : medianPrice;
+  const mortgageEligible = seekers.filter((s) =>
+    canSeekerAffordHome(s, lowestPrice, annualRatePct)
+  ).length;
+  const eligiblePct = seekers.length > 0 ? (mortgageEligible / seekers.length) * 100 : 0;
+
+  return {
+    year: yearNum,
+    medianPrice,
+    medianRent,
+    homeownerPct: (homeowners / totalHomes) * 100,
+    landlordPct: (landlords / totalHomes) * 100,
+    unsoldPct: (unsold / totalHomes) * 100,
+    rentBurdenPct,
+    eligiblePct,
+    mortgageEligible,
+    seekerCount: seekers.length,
+    collapse: Boolean(isCollapse),
+  };
+};
+
+const TrendChart = ({ history, landlordCap, yearsToRun }) => {
+  const [activeTab, setActiveTab] = useState('prices'); // 'prices' | 'ownership' | 'affordability'
+  const [hoverIdx, setHoverIdx] = useState(null);
+
+  if (!history || history.length === 0) return null;
+
+  const width = 760;
+  const height = 225;
+  const pad = { top: 20, right: 56, bottom: 32, left: 56 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+
+  const maxSlots = Math.max(2, yearsToRun, history.length);
+  const xForIndex = (idx) => {
+    if (history.length <= 1) return pad.left;
+    const denom = Math.max(1, Math.min(maxSlots, Math.max(history.length, yearsToRun)) - 1);
+    return pad.left + (idx / denom) * plotW;
+  };
+
+  // Compute Y scales per tab
+  const prices = history.map((d) => d.medianPrice);
+  const minPrice = Math.max(0, Math.floor((Math.min(...prices) * 0.85) / 25000) * 25000);
+  const maxPrice = Math.max(minPrice + 50000, Math.ceil((Math.max(...prices) * 1.12) / 25000) * 25000);
+
+  const rents = history.map((d) => d.medianRent);
+  const minRent = Math.max(0, Math.floor((Math.min(...rents) * 0.85) / 200) * 200);
+  const maxRent = Math.max(minRent + 400, Math.ceil((Math.max(...rents) * 1.12) / 200) * 200);
+
+  const maxAffordPct = Math.max(
+    100,
+    Math.ceil(Math.max(...history.map((d) => Math.max(d.rentBurdenPct, d.eligiblePct))) / 10) * 10
+  );
+
+  const yLinear = (val, min, max) => {
+    const ratio = max === min ? 0.5 : (val - min) / (max - min);
+    return pad.top + plotH - Math.max(0, Math.min(1, ratio)) * plotH;
+  };
+
+  const buildPath = (pts) =>
+    pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+
+  const buildArea = (pts) => {
+    if (pts.length < 2) return '';
+    const baseY = pad.top + plotH;
+    return `${buildPath(pts)} L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} L ${pts[0].x.toFixed(1)} ${baseY} Z`;
+  };
+
+  const seriesByTab = {
+    prices: [
+      {
+        key: 'medianPrice',
+        label: 'Median Price',
+        color: '#818cf8',
+        axis: 'left',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.medianPrice, minPrice, maxPrice), val: d.medianPrice })),
+        format: (v) => `$${Math.round(v / 1000)}k`,
+        area: true,
+      },
+      {
+        key: 'medianRent',
+        label: 'Median Rent',
+        color: '#fbbf24',
+        axis: 'right',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.medianRent, minRent, maxRent), val: d.medianRent })),
+        format: (v) => `$${Math.round(v).toLocaleString()}/mo`,
+      },
+    ],
+    ownership: [
+      {
+        key: 'homeownerPct',
+        label: 'Homeowners',
+        color: '#34d399',
+        axis: 'left',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.homeownerPct, 0, 100), val: d.homeownerPct })),
+        format: (v) => `${v.toFixed(1)}%`,
+        area: true,
+      },
+      {
+        key: 'landlordPct',
+        label: 'Landlords',
+        color: '#38bdf8',
+        axis: 'left',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.landlordPct, 0, 100), val: d.landlordPct })),
+        format: (v) => `${v.toFixed(1)}%`,
+      },
+      {
+        key: 'unsoldPct',
+        label: 'Unsold Stock',
+        color: '#facc15',
+        axis: 'left',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.unsoldPct, 0, 100), val: d.unsoldPct })),
+        format: (v) => `${v.toFixed(1)}%`,
+      },
+    ],
+    affordability: [
+      {
+        key: 'rentBurdenPct',
+        label: 'Rent Burden',
+        color: '#fb7185',
+        axis: 'left',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.rentBurdenPct, 0, maxAffordPct), val: d.rentBurdenPct })),
+        format: (v) => `${v.toFixed(1)}%`,
+        area: true,
+      },
+      {
+        key: 'eligiblePct',
+        label: 'Mortgage-Eligible',
+        color: '#2dd4bf',
+        axis: 'left',
+        pts: history.map((d, i) => ({ x: xForIndex(i), y: yLinear(d.eligiblePct, 0, maxAffordPct), val: d.eligiblePct })),
+        format: (v) => `${v.toFixed(1)}%`,
+      },
+    ],
+  };
+
+  const activeSeries = seriesByTab[activeTab];
+  const inspectedIdx = hoverIdx !== null && hoverIdx < history.length ? hoverIdx : history.length - 1;
+  const inspectedPoint = history[inspectedIdx];
+
+  const yTicksLeft = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+    if (activeTab === 'prices') {
+      const val = minPrice + t * (maxPrice - minPrice);
+      return { y: yLinear(val, minPrice, maxPrice), label: `$${Math.round(val / 1000)}k` };
+    }
+    const maxPct = activeTab === 'affordability' ? maxAffordPct : 100;
+    const val = t * maxPct;
+    return { y: yLinear(val, 0, maxPct), label: `${Math.round(val)}%` };
+  });
+
+  const yTicksRight =
+    activeTab === 'prices'
+      ? [0, 0.25, 0.5, 0.75, 1].map((t) => {
+          const val = minRent + t * (maxRent - minRent);
+          return { y: yLinear(val, minRent, maxRent), label: `$${Math.round(val)}` };
+        })
+      : [];
+
+  const handlePointerMove = (e) => {
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * width;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < history.length; i++) {
+      const dist = Math.abs(xForIndex(i) - relX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    setHoverIdx(bestIdx);
+  };
+
+  const tabs = [
+    { id: 'prices', label: 'Prices & Rent' },
+    { id: 'ownership', label: 'Ownership Share' },
+    { id: 'affordability', label: 'Burden & Eligibility' },
+  ];
+
+  const xLabelStep = Math.max(1, Math.ceil(Math.max(history.length, yearsToRun) / 10));
+
+  return (
+    <div className="mb-8 p-4 md:p-5 bg-slate-800/60 border border-slate-800 rounded-2xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+        <div className="flex items-center gap-2">
+          <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+          </svg>
+          <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider m-0">
+            Year-by-Year Market Trajectory
+          </h3>
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Trend chart views">
+          {tabs.map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                  selected
+                    ? 'bg-indigo-600 text-white shadow'
+                    : 'bg-slate-900/70 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Live readout strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-mono font-extrabold text-indigo-300">
+            Year {inspectedPoint.year}
+            {inspectedPoint.collapse ? ' (Crash)' : ''}
+          </span>
+          {activeSeries.map((s) => (
+            <span key={s.key} className="inline-flex items-center gap-1.5 text-slate-300 font-semibold">
+              <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: s.color }} />
+              <span className="text-slate-400">{s.label}:</span>
+              <span className="font-mono text-white">{s.format(inspectedPoint[s.key])}</span>
+            </span>
+          ))}
+        </div>
+        {history.length === 1 && (
+          <span className="text-[11px] text-slate-400">
+            Press <strong className="text-slate-200">Run</strong> or <strong className="text-slate-200">Advance Year</strong> to plot the curve
+          </span>
+        )}
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="w-full h-auto min-w-[520px] select-none"
+          role="img"
+          aria-label={`Housing market trajectory chart showing ${tabs.find((t) => t.id === activeTab)?.label}`}
+          onMouseMove={handlePointerMove}
+          onMouseLeave={() => setHoverIdx(null)}
+        >
+          <defs>
+            {activeSeries
+              .filter((s) => s.area)
+              .map((s) => (
+                <linearGradient key={s.key} id={`grad-${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={s.color} stopOpacity="0.22" />
+                  <stop offset="100%" stopColor={s.color} stopOpacity="0.01" />
+                </linearGradient>
+              ))}
+          </defs>
+
+          {/* Horizontal gridlines + left axis ticks */}
+          {yTicksLeft.map((tick, idx) => (
+            <g key={idx}>
+              <line
+                x1={pad.left}
+                x2={width - pad.right}
+                y1={tick.y}
+                y2={tick.y}
+                stroke="#1e293b"
+                strokeWidth="1"
+              />
+              <text
+                x={pad.left - 8}
+                y={tick.y + 3.5}
+                textAnchor="end"
+                fill="#94a3b8"
+                fontSize="10"
+                fontFamily="ui-monospace, monospace"
+              >
+                {tick.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Right axis ticks for dual-axis Prices & Rent */}
+          {yTicksRight.map((tick, idx) => (
+            <text
+              key={idx}
+              x={width - pad.right + 8}
+              y={tick.y + 3.5}
+              textAnchor="start"
+              fill="#fbbf24"
+              fontSize="10"
+              fontFamily="ui-monospace, monospace"
+            >
+              {tick.label}
+            </text>
+          ))}
+
+          {/* Reference threshold lines */}
+          {activeTab === 'ownership' && landlordCap >= 0 && landlordCap <= 100 && (
+            <g>
+              <line
+                x1={pad.left}
+                x2={width - pad.right}
+                y1={yLinear(landlordCap, 0, 100)}
+                y2={yLinear(landlordCap, 0, 100)}
+                stroke="#38bdf8"
+                strokeOpacity="0.45"
+                strokeDasharray="4 4"
+                strokeWidth="1.2"
+              />
+              <text
+                x={width - pad.right - 4}
+                y={yLinear(landlordCap, 0, 100) - 4}
+                textAnchor="end"
+                fill="#7dd3fc"
+                fontSize="9.5"
+                fontWeight="700"
+              >
+                Landlord Cap ({landlordCap}%)
+              </text>
+            </g>
+          )}
+          {activeTab === 'affordability' && (
+            <g>
+              <line
+                x1={pad.left}
+                x2={width - pad.right}
+                y1={yLinear(30, 0, maxAffordPct)}
+                y2={yLinear(30, 0, maxAffordPct)}
+                stroke="#fb7185"
+                strokeOpacity="0.45"
+                strokeDasharray="4 4"
+                strokeWidth="1.2"
+              />
+              <text
+                x={width - pad.right - 4}
+                y={yLinear(30, 0, maxAffordPct) - 4}
+                textAnchor="end"
+                fill="#fda4af"
+                fontSize="9.5"
+                fontWeight="700"
+              >
+                30% Rent-Burdened Threshold
+              </text>
+            </g>
+          )}
+
+          {/* Collapse vertical markers */}
+          {history.map((d, i) =>
+            d.collapse ? (
+              <g key={`crash-${d.year}`}>
+                <line
+                  x1={xForIndex(i)}
+                  x2={xForIndex(i)}
+                  y1={pad.top}
+                  y2={pad.top + plotH}
+                  stroke="#f43f5e"
+                  strokeOpacity="0.65"
+                  strokeDasharray="3 3"
+                  strokeWidth="1.4"
+                />
+                <text
+                  x={xForIndex(i)}
+                  y={pad.top - 5}
+                  textAnchor="middle"
+                  fill="#fb7185"
+                  fontSize="9.5"
+                  fontWeight="800"
+                >
+                  CRASH
+                </text>
+              </g>
+            ) : null
+          )}
+
+          {/* X-axis year ticks */}
+          {history.map((d, i) => {
+            if (i !== 0 && i !== history.length - 1 && i % xLabelStep !== 0) return null;
+            return (
+              <text
+                key={`x-${d.year}`}
+                x={xForIndex(i)}
+                y={height - 10}
+                textAnchor="middle"
+                fill="#94a3b8"
+                fontSize="10"
+                fontFamily="ui-monospace, monospace"
+              >
+                Y{d.year}
+              </text>
+            );
+          })}
+
+          {/* Hover vertical guide */}
+          <line
+            x1={xForIndex(inspectedIdx)}
+            x2={xForIndex(inspectedIdx)}
+            y1={pad.top}
+            y2={pad.top + plotH}
+            stroke="#64748b"
+            strokeOpacity="0.45"
+            strokeDasharray="2 3"
+            strokeWidth="1"
+          />
+
+          {/* Area fills + trend lines + data dots */}
+          {activeSeries.map((s) => (
+            <g key={s.key}>
+              {s.area && s.pts.length > 1 && (
+                <path d={buildArea(s.pts)} fill={`url(#grad-${s.key})`} />
+              )}
+              {s.pts.length > 1 && (
+                <path
+                  d={buildPath(s.pts)}
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+              {s.pts.map((p, idx) => (
+                <circle
+                  key={idx}
+                  cx={p.x}
+                  cy={p.y}
+                  r={idx === inspectedIdx ? 4.5 : 2.5}
+                  fill={s.color}
+                  stroke="#0f172a"
+                  strokeWidth={idx === inspectedIdx ? 1.8 : 1}
+                />
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+};
 
 const ParamLabel = ({ htmlFor, label, tooltip }) => (
   <div className="flex items-center justify-between gap-1">
@@ -234,6 +705,7 @@ export default function HousingSimulation() {
 
   // --- Display State (shown on screen) ---
   const [displayData, setDisplayData] = useState({});
+  const [history, setHistory] = useState([]);
 
   // --- Refs ---
   const marketResults = useRef({});
@@ -256,7 +728,7 @@ export default function HousingSimulation() {
   const getPercentChange = (initial, current) => {
     if (initial === 0 || !initial) return 'N/A';
     const change = ((current - initial) / initial) * 100;
-    const color = change >= 0 ? 'text-emerald-400' : 'text-rose-455 text-rose-400';
+    const color = change >= 0 ? 'text-emerald-400' : 'text-rose-400';
     return <span className={`${color} font-mono font-bold`}>{`${change >= 0 ? '+' : ''}${change.toFixed(1)}%`}</span>;
   };
   
@@ -522,6 +994,7 @@ export default function HousingSimulation() {
 
     setHousingStock(sortHouses(newHousingStock, sortBy));
     setSeekerPool(newSeekerPool);
+    setHistory([buildHistoryPoint(1, newHousingStock, newSeekerPool, mortgageRateRef.current, false)]);
 
     const landlordConcentration = newHousingStock.filter(h => h.ownerType === 'landlord').length / newHousingStock.length;
     computeDisplayData(newHousingStock, newSeekerPool, initialStats.current, {
@@ -923,7 +1396,12 @@ export default function HousingSimulation() {
 
     setHousingStock(sortHouses(newStock, sortBy));
     setSeekerPool(newSeekerPool);
-    setYear(prevYear => prevYear + 1);
+    const nextYear = year + 1;
+    setYear(nextYear);
+    setHistory((prev) => [
+      ...prev,
+      buildHistoryPoint(nextYear, newStock, newSeekerPool, mortgageRate, wasCollapseYear),
+    ]);
 
     const landlordConcentration = newStock.filter(h => h.ownerType === 'landlord').length / newStock.length;
     computeDisplayData(newStock, newSeekerPool, initialStats.current, {
@@ -931,7 +1409,7 @@ export default function HousingSimulation() {
         approvalRate: zoningApprovalChance,
         supplyDeficit,
     });
-  }, [housingStock, seekerPool, turnoverRate, newHomes, computeDisplayData, collapseTriggered, landlordCap, mortgageRate]);
+  }, [housingStock, seekerPool, turnoverRate, newHomes, computeDisplayData, collapseTriggered, landlordCap, mortgageRate, year, sortBy, sortHouses]);
 
   useEffect(() => {
     setupSimulation();
@@ -998,14 +1476,14 @@ export default function HousingSimulation() {
             U.S. Housing Market Simulation
           </h2>
           <p className="text-slate-400 text-sm mt-1">
-            Macroeconomic model of regional listing volumes, inventory level indices, foreclosure rates, and market pricing dynamics.
+            Agent-based housing market model with scenario presets, mortgage rates, landlord ownership caps, and supply dynamics.
           </p>
         </div>
         
         {/* Status display */}
         <div className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${
           collapseTriggered 
-            ? 'bg-rose-500/10 text-rose-455 text-rose-400 border-rose-500/20' 
+            ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' 
             : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
         }`}>
           {collapseTriggered ? 'Market Crash Mode' : 'Standard Market'}
@@ -1022,7 +1500,7 @@ export default function HousingSimulation() {
       </div>
 
       {/* One-Click Scenario Presets */}
-      <div className="mb-6 p-4 md:p-5 bg-slate-850 border border-slate-800 rounded-2xl">
+      <div className="mb-6 p-4 md:p-5 bg-slate-800/60 border border-slate-800 rounded-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
             <span aria-hidden="true">⚡</span>
@@ -1064,10 +1542,10 @@ export default function HousingSimulation() {
         </div>
       </div>
 
-      <main>
+      <div>
         {/* Statistics section */}
         <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-          <svg className="w-4 h-4 text-indigo-455 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+          <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
           Current Market Stats
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-8 w-full">
@@ -1089,9 +1567,12 @@ export default function HousingSimulation() {
           <Card label="Short-Term Rentals" value={displayData.shortTermRentals} subValue="Total Units" />
         </div>
 
+        {/* Year-by-year SVG trend charts */}
+        <TrendChart history={history} landlordCap={landlordCap} yearsToRun={yearsToRun} />
+
         {/* Visual housing grid */}
         <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-          <svg className="w-4 h-4 text-indigo-455 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V4zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V4zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+          <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V4zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V4zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
           Regional Housing Stock Map
         </h3>
         <div id="housing-visual-grid" className="grid grid-cols-[repeat(40,1fr)] gap-2 p-5 bg-slate-950 rounded-2xl border border-slate-800 shadow-inner overflow-x-auto w-full max-w-none">
@@ -1140,13 +1621,14 @@ export default function HousingSimulation() {
         {/* Controls, Legend & Filters block */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
           {/* Main Simulation Actions Card */}
-          <div className="lg:col-span-8 bg-slate-850 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-8 bg-slate-800/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between gap-4">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4 w-full">
-              <div className="flex gap-3 items-center">
+              <div className="flex flex-wrap gap-3 items-center">
                 <button 
+                  type="button"
                   onClick={handleRunSimulation} 
                   className={`font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider text-white transition-all shadow-md ${
-                    simulationRunning ? 'bg-orange-500 hover:bg-orange-655 hover:bg-orange-600' : 'bg-green-655 hover:bg-green-600 bg-green-600'
+                    simulationRunning ? 'bg-orange-500 hover:bg-orange-600' : 'bg-emerald-600 hover:bg-emerald-500'
                   }`}
                 >
                   {simulationRunning ? 'Pause' : 'Run'}
@@ -1166,30 +1648,56 @@ export default function HousingSimulation() {
                     min="1"
                   />
                 </div>
+                <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Speed</span>
+                  <div className="inline-flex rounded-lg bg-slate-900 border border-slate-700/80 p-0.5" role="group" aria-label="Simulation speed">
+                    {SPEED_OPTIONS.map((opt) => {
+                      const active = simulationSpeed === opt.ms;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => setSimulationSpeed(opt.ms)}
+                          aria-pressed={active}
+                          className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                            active
+                              ? 'bg-indigo-600 text-white shadow'
+                              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
               
               <div className="text-sm font-black text-white flex items-center gap-2 ml-auto">
-                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Current Cycle</span>
+                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Current Cycle</span>
                 <span className="font-mono text-base text-indigo-400">Year {year}</span>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3 items-center">
               <button 
+                type="button"
                 onClick={handleReset} 
                 disabled={simulationRunning} 
-                className="bg-slate-800 hover:bg-slate-750 border border-slate-700/80 px-4 py-2 rounded-xl text-xs text-slate-350 transition-all font-bold disabled:opacity-50"
+                className="bg-slate-800 hover:bg-slate-700 border border-slate-700/80 px-4 py-2 rounded-xl text-xs text-slate-200 transition-all font-bold disabled:opacity-50"
               >
                 Reset
               </button>
               <button 
+                type="button"
                 onClick={advanceYear} 
                 disabled={simulationRunning} 
-                className="bg-slate-800 hover:bg-slate-750 border border-slate-700/80 px-4 py-2 rounded-xl text-xs text-slate-350 transition-all font-bold disabled:opacity-50"
+                className="bg-slate-800 hover:bg-slate-700 border border-slate-700/80 px-4 py-2 rounded-xl text-xs text-slate-200 transition-all font-bold disabled:opacity-50"
               >
                 Advance Year
               </button>
               <button 
+                type="button"
                 onClick={() => setCollapseTriggered(true)} 
                 disabled={simulationRunning || collapseTriggered} 
                 className="font-bold border border-red-500/30 hover:border-red-500 text-red-400 px-4 py-2 rounded-xl bg-red-950/10 hover:bg-red-950/30 text-xs transition-all disabled:opacity-30 disabled:cursor-not-allowed ml-auto"
@@ -1200,7 +1708,7 @@ export default function HousingSimulation() {
           </div>
 
           {/* Map Legend Card */}
-          <div className="lg:col-span-4 bg-slate-850 p-5 rounded-2xl border border-slate-800 flex flex-col justify-center gap-3">
+          <div className="lg:col-span-4 bg-slate-800/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-center gap-3">
             <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block border-b border-slate-800 pb-2">
               Status Map Legend
             </span>
@@ -1215,38 +1723,41 @@ export default function HousingSimulation() {
         </div>
 
         {/* Sorting controls */}
-        <div className="flex items-center gap-4 py-3 px-5 bg-slate-850 rounded-2xl border border-slate-800 mt-6 text-xs">
+        <div className="flex items-center gap-4 py-3 px-5 bg-slate-800/60 rounded-2xl border border-slate-800 mt-6 text-xs">
           <span className="text-slate-400 font-bold uppercase tracking-wider">Sort Map by:</span>
           <div className="flex gap-2">
             <button 
+              type="button"
               onClick={() => {
                 setSortBy('color');
                 setHousingStock(prev => sortHouses([...prev], 'color'));
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors font-bold uppercase tracking-wider ${
-                sortBy === 'color' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:bg-slate-750'
+                sortBy === 'color' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
               Status Color
             </button>
             <button 
+              type="button"
               onClick={() => {
                 setSortBy('price');
                 setHousingStock(prev => sortHouses([...prev], 'price'));
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors font-bold uppercase tracking-wider ${
-                sortBy === 'price' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:bg-slate-750'
+                sortBy === 'price' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
               Price
             </button>
             <button 
+              type="button"
               onClick={() => {
                 setSortBy('id');
                 setHousingStock(prev => sortHouses([...prev], 'id'));
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors font-bold uppercase tracking-wider ${
-                sortBy === 'id' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:bg-slate-750'
+                sortBy === 'id' ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-200'
               }`}
             >
               Lot ID
@@ -1255,7 +1766,7 @@ export default function HousingSimulation() {
         </div>
 
         {/* Parameters input grid */}
-        <div className="bg-slate-850 p-5 rounded-2xl border border-slate-800 mt-6">
+        <div className="bg-slate-800/60 p-5 rounded-2xl border border-slate-800 mt-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2 m-0">
               <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -1380,7 +1891,7 @@ export default function HousingSimulation() {
 
         {/* Results section */}
         <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 mt-8 flex items-center gap-2">
-          <svg className="w-4 h-4 text-indigo-455 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           Simulation Aggregated Results
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mt-4 mb-4 w-full">
@@ -1390,7 +1901,7 @@ export default function HousingSimulation() {
           <Card label="Converted to STR" value={marketResults.current.convertedToShortTerm || 0} />
           <Card label="Displacements" value={marketResults.current.displacements || 0} />
         </div>
-      </main>
+      </div>
     </div>
   );
 }
