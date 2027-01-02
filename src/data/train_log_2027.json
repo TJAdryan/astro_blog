@@ -6,5 +6,12 @@
       "Northbound: 96 St-bound trains are having longer wait times between 7 Av and 57 St - 7 Av (up to 15 mins, normally every 8 mins).",
       "Southbound: Coney Island - Stillwell Av-bound trains are having longer wait times at Avenue M (up to 11 mins, normally every 8 mins)."
     ]
+  },
+  {
+    "date": "2027-01-02T18:47:46.191Z",
+    "status": "Service Change",
+    "details": [
+      "<Q> trains are running via <R> between Canal St and DeKalb Av."
+    ]
   }
 ]

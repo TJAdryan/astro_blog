@@ -1,5 +1,12 @@
 [
   {
+    "date": "2027-01-02T18:47:46.191Z",
+    "status": "Service Change",
+    "details": [
+      "<Q> trains are running via <R> between Canal St and DeKalb Av."
+    ]
+  },
+  {
     "date": "2027-01-01T20:37:10.541Z",
     "status": "Delays",
     "details": [
@@ -207,13 +214,6 @@
   },
   {
     "date": "2026-11-29T21:03:09.494Z",
-    "status": "Service Change",
-    "details": [
-      "Northbound: 96 St-bound trains are running via <R> between DeKalb Av and Canal St."
-    ]
-  },
-  {
-    "date": "2026-11-28T20:41:39.955Z",
     "status": "Service Change",
     "details": [
       "Northbound: 96 St-bound trains are running via <R> between DeKalb Av and Canal St."
